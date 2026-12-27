@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>no mc community | Trading signals, competition &amp; analytics.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#0a0a0c',
+                        charcoal: '#121216',
+                        cardbg: '#16161c',
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0c;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+        .star-bg {
+            background-image:
+                radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.25), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 80px 120px, rgba(234,179,8,0.3), rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 190px 70px, rgba(255,255,255,0.2), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 260px 180px, rgba(255,255,255,0.18), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 340px 40px, rgba(234,179,8,0.25), rgba(0,0,0,0));
+            background-size: 400px 250px;
+        }
+        .glass {
+            background: rgba(22, 22, 28, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-gold {
+            background: linear-gradient(145deg, rgba(234, 179, 8, 0.12), rgba(18, 18, 22, 0.85));
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(234, 179, 8, 0.25);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f3d078 0%, #eab308 50%, #b47b05 100%);
+            color: #09090b;
+            font-weight: 700;
+            box-shadow: 0 4px 24px -4px rgba(234, 179, 8, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px -2px rgba(234, 179, 8, 0.65);
+            filter: brightness(1.06);
+        }
+        .phone-neon-frame {
+            position: relative;
+            border-radius: 42px;
+            padding: 3px;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #ec4899, #eab308, #22c55e);
+            box-shadow:
+                0 0 45px -5px rgba(56, 189, 248, 0.35),
+                0 0 65px -10px rgba(234, 179, 8, 0.35);
+        }
+        .tv-tf-btn.active {
+            background-color: #eab308;
+            color: #09090b;
+            border-color: #facc15;
+            font-weight: 700;
+        }
+        #podium-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #podium-grid .podium-row-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 54px;
+            height: auto;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: #111115;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-sizing: border-box;
+        }
+        #podium-grid .podium-row-item.rank-1 {
+            background: rgba(234, 179, 8, 0.08);
+            border-color: rgba(250, 204, 21, 0.55);
+        }
+        #podium-grid .podium-row-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        #podium-grid .podium-row-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            color: #facc15;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #podium-grid .podium-row-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            line-height: 1.25;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #podium-grid .podium-row-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        #podium-grid .podium-row-return {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 0.9rem;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .klasemen-btn-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 38px;
+            padding: 0 11px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: all 0.15s ease;
+        }
+        .klasemen-btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            transition: all 0.15s ease;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0c; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #eab308; }
+    </style>
+</head>
+<body class="star-bg min-h-screen selection:bg-yellow-500 selection:text-black">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. LANDING PAGE VIEW -->
+    <div id="landing-view" class="min-h-screen flex flex-col justify-between relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-yellow-500/10 blur-[120px]"></div>
+        <div class="pointer-events-none absolute top-1/3 right-0 w-[600px] h-[600px] rounded-full bg-amber-500/10 blur-[140px]"></div>
+
+        <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between relative z-20">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 via-amber-500 to-yellow-700 p-[1.5px] shadow-lg shadow-yellow-500/20">
+                    <div class="w-full h-full bg-[#0d0d10] rounded-[10px] flex items-center justify-center">
+                        <svg class="w-6 h-6 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M4 17V7l6 6 4-4 6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 7h4v4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white group-hover:text-yellow-400 transition">
+                        no mc <span class="text-yellow-400">community</span>
+                    </span>
+                    <span class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold -mt-1">Zero Margin Call Hub</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button onclick="openAuthModal('login')" class="px-3 sm:px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition">
+                    Sign in
+                </button>
+                <button onclick="openAuthModal('register')" class="btn-gold px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm">
+                    Get started
+                </button>
+            </div>
+        </header>
+
+        <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 lg:py-12 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                <div class="lg:col-span-6 space-y-6 text-left">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass border border-yellow-500/25">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="text-[11px] font-mono font-semibold tracking-widest text-zinc-200 uppercase">
+                            LIVE SETUPS <span class="text-yellow-400">GOLD</span> • <span class="text-amber-400">BITCOIN</span> • <span class="text-sky-400">COMPETITION</span>
+                        </span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-tight leading-[1.05] text-white">
+                        Trading signals,<br>
+                        <span class="bg-gradient-to-r from-yellow-300 via-yellow-500 to-amber-600 bg-clip-text text-transparent">done right.</span>
+                    </h1>
+
+                    <p class="text-zinc-400 text-base sm:text-lg max-w-xl leading-relaxed">
+                        Setups on your phone the moment price hits, plus MT5 competition tracking updated daily at 20:00 WIB inside <span class="text-zinc-200 font-medium">no mc community</span>.
+                    </p>
+
+                    <div class="space-y-3 pt-2 max-w-md">
+                        <button onclick="openAuthModal('register')" class="btn-gold w-full py-4 rounded-full text-base flex items-center justify-center gap-2">
+                            <span>Get started</span>
+                            <i class="fa-solid fa-arrow-right text-sm"></i>
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="openAuthModal('login')" class="py-3 px-4 rounded-full glass hover:bg-white/5 text-sm font-semibold text-zinc-200 transition text-center">
+                                I have an account
+                            </button>
+                            <a href="https://t.me/nmcfx123" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-full glass hover:border-sky-400/40 text-sm font-semibold text-zinc-200 transition flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-telegram text-sky-400 text-base"></i>
+                                <span>Telegram</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-2xl glass border border-white/5 text-xs sm:text-sm">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-mono font-bold text-yellow-400 text-base">no mc</span>
+                            <span class="text-zinc-400">community hub</span>
+                        </div>
+                        <span class="text-zinc-700">|</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-mono font-bold text-emerald-400 text-base real-online-count">0</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="text-zinc-400">online now</span>
+                        </div>
+                    </div>
+
+                    <a href="https://t.me/nmcfx123" target="_blank" rel="noopener noreferrer" class="max-w-md p-4 rounded-2xl glass border border-white/10 hover:border-yellow-500/40 transition flex items-center gap-4 group">
+                        <div class="w-20 h-20 rounded-2xl bg-white p-1.5 shrink-0 flex items-center justify-center overflow-hidden">
+                            <div id="telegram-qr-code" class="w-full h-full flex items-center justify-center"></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-bold text-white group-hover:text-yellow-400 transition">@NMCFX123</h3>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">TELEGRAM</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                                Scan QR atau klik untuk buka <span class="text-yellow-400 font-mono">t.me/nmcfx123</span> di Telegram.
+                            </p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="lg:col-span-6 relative flex items-center justify-center py-6">
+                    <div class="phone-neon-frame w-[300px] sm:w-[320px] z-10">
+                        <div class="bg-[#0b0b0e] rounded-[39px] p-4 overflow-hidden">
+                            <div class="flex items-center justify-between pb-3 border-b border-white/5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-[10px] font-bold">N</span>
+                                    <span class="text-xs font-bold text-white">no mc community</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-zinc-400 text-xs">
+                                    <i class="fa-solid fa-bell text-yellow-400"></i>
+                                    <i class="fa-solid fa-gear"></i>
+                                </div>
+                            </div>
+
+                            <div class="py-3">
+                                <p class="text-xs font-bold text-white">Let's get this bread, Trader</p>
+                                <span class="text-[10px] text-yellow-400 font-medium">&lt; Gold (XAU/USD)</span>
+                            </div>
+
+                            <div class="rounded-2xl bg-[#131318] border border-sky-500/30 p-3.5 text-center space-y-2.5 shadow-inner">
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-400 text-[10px] font-bold tracking-wider">
+                                    <i class="fa-solid fa-caret-up"></i> BUY
+                                </div>
+                                <div class="text-[10px] text-zinc-400">Gold / M15 • <span class="text-emerald-400">Live Now</span></div>
+
+                                <div class="pt-1">
+                                    <div class="text-[9px] uppercase tracking-widest text-zinc-500 font-semibold">BUY ZONE</div>
+                                    <div id="phone-zone-price" class="font-mono text-2xl font-extrabold text-white tracking-tight">
+                                        3650 — 3655
+                                    </div>
+                                </div>
+
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 border border-white/5 text-[10px] font-mono">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span class="text-zinc-400">LIVE</span>
+                                    <span id="phone-live-xau" class="text-emerald-400 font-bold">3653.17</span>
+                                    <span class="text-zinc-500">in zone</span>
+                                </div>
+
+                                <div class="pt-2">
+                                    <div class="text-[9px] uppercase tracking-widest text-zinc-400 mb-2">CHOOSE YOUR ENTRY</div>
+                                    <div class="grid grid-cols-3 gap-1.5 text-center">
+                                        <button onclick="selectPhoneRisk('high')" id="phone-risk-high" class="p-1.5 rounded-xl bg-rose-500/15 border border-rose-500/50 transition">
+                                            <div class="text-[8px] font-bold text-rose-400">HIGH RISK</div>
+                                            <div class="text-[9px] font-mono font-bold text-white mt-0.5">3654-3655</div>
+                                            <div class="text-[8px] text-zinc-400">SL 3646</div>
+                                        </button>
+                                        <button onclick="selectPhoneRisk('med')" id="phone-risk-med" class="p-1.5 rounded-xl bg-yellow-500/20 border border-yellow-400 transition">
+                                            <div class="text-[8px] font-bold text-yellow-400">MED RISK</div>
+                                            <div class="text-[9px] font-mono font-bold text-white mt-0.5">3652-3654</div>
+                                            <div class="text-[8px] text-zinc-400">SL 3646</div>
+                                        </button>
+                                        <button onclick="selectPhoneRisk('low')" id="phone-risk-low" class="p-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 transition">
+                                            <div class="text-[8px] font-bold text-emerald-400">LOW RISK</div>
+                                            <div class="text-[9px] font-mono font-bold text-white mt-0.5">3650-3652</div>
+                                            <div class="text-[8px] text-zinc-400">SL 3646</div>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pt-1 flex items-center justify-center gap-1.5 text-[10px] text-yellow-400 font-semibold">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                    <span id="phone-risk-status">Medium Risk Active • TP1 +30 pips</span>
+                                </div>
+                            </div>
+
+                            <button onclick="loginWithGoogle()" class="mt-3 w-full py-2.5 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/30 text-yellow-400 text-xs font-bold transition">
+                                Sign in with Google <i class="fa-brands fa-google ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="w-full border-t border-white/5 bg-black/60 backdrop-blur-md py-3 px-4">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-zinc-400 font-sans font-semibold">LIVE MARKET FEED:</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-6">
+                    <div>
+                        <span class="text-zinc-400">XAU/USD:</span>
+                        <span class="text-white font-bold landing-xau">3,653.17</span>
+                        <span class="text-emerald-400 ml-1">+2.48%</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-400">BTC/USD:</span>
+                        <span class="text-white font-bold landing-btc">59,571.17</span>
+                        <span class="text-emerald-400 ml-1">+1.28%</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-400">WTI OIL:</span>
+                        <span class="text-white font-bold landing-wti">82.84</span>
+                        <span class="text-rose-400 ml-1">-1.60%</span>
+                    </div>
+                </div>
+                <div class="text-zinc-500 font-sans">
+                    © 2026 no mc community. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 2. AUTH MODAL -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl glass-gold p-6 sm:p-8 shadow-2xl border border-yellow-500/30">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5 mb-6">
+                <div class="w-9 h-9 rounded-xl bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center text-yellow-400 font-bold">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <h2 id="auth-title" class="font-display text-xl font-bold text-white">Welcome back</h2>
+                    <p id="auth-subtitle" class="text-xs text-zinc-400">Sign in to access no mc community live terminal</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-black/50 border border-white/5 mb-6">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-bold bg-yellow-500 text-black transition">
+                    Sign In
+                </button>
+                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="register-name-field" class="hidden">
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Username / Trader Alias</label>
+                    <input type="text" id="auth-username" placeholder="e.g. TraderPro_ID" class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/10 focus:border-yellow-500 focus:outline-none text-sm text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/10 focus:border-yellow-500 focus:outline-none text-sm text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/10 focus:border-yellow-500 focus:outline-none text-sm text-white">
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="btn-gold w-full py-3.5 rounded-xl text-sm mt-2">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-white/10"></div></div>
+                <div class="relative flex justify-center text-[11px] uppercase"><span class="bg-[#15151a] px-2 text-zinc-500">Or continue with</span></div>
+            </div>
+
+            <button type="button" onclick="loginWithGoogle()" class="w-full py-3 px-4 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-xs font-bold text-yellow-400 flex items-center justify-center gap-2.5 transition">
+                <i class="fa-brands fa-google text-sm"></i>
+                <span>Continue with Google (Firebase Auth)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- API FEED CONFIG MODAL -->
+    <div id="api-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl glass-gold p-6 border border-yellow-500/30 space-y-4">
+            <button onclick="closeApiModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                </div>
+                <div>
+                    <h3 class="font-display text-lg font-bold text-white">Real-Time Market Feed API</h3>
+                    <p class="text-xs text-zinc-400">Hubungkan WebSocket Twelve Data untuk harga spot asli</p>
+                </div>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-zinc-300 font-semibold mb-1">Twelve Data WebSocket API Key</label>
+                    <input type="text" id="td-api-key-input" placeholder="Masukkan API key Twelve Data" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveApiConfig()" class="btn-gold flex-1 py-2.5 rounded-xl text-xs">Simpan &amp; Hubungkan</button>
+                    <button onclick="clearApiConfig()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN EDIT PARTICIPANT & PERCENT MODAL -->
+    <div id="admin-edit-participant-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl glass-gold p-6 border border-yellow-500/40 space-y-4">
+            <button onclick="closeAdminEditParticipantModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div>
+                <span class="px-2.5 py-1 rounded bg-yellow-500 text-black text-[11px] font-extrabold uppercase">ADMIN EDIT</span>
+                <h3 class="font-display text-lg font-bold text-white mt-1.5">Edit Persen (%) &amp; Klasemen Peserta</h3>
+                <p id="edit-part-doc-info" class="text-[11px] font-mono text-zinc-400 mt-0.5">-</p>
+            </div>
+            <form onsubmit="submitAdminEditParticipant(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="edit-part-id">
+                <div>
+                    <label class="block text-zinc-300 mb-1">Nama Peserta</label>
+                    <input type="text" id="edit-part-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-zinc-300 mb-1">Return / Persen (%)</label>
+                        <input type="number" step="0.01" id="edit-part-return" required placeholder="cth: 25.5 atau -3.2" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-zinc-300 mb-1">Peringkat Klasemen (Opsional)</label>
+                        <input type="number" min="1" id="edit-part-rank" placeholder="cth: 1" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-zinc-300 mb-1">Equity / Saldo</label>
+                        <input type="number" step="0.01" id="edit-part-balance" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-zinc-300 mb-1">Status</label>
+                        <select id="edit-part-status" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <option value="Active">Active</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Auth Failed">Auth Failed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="submit" class="btn-gold flex-1 py-3 rounded-xl text-xs font-extrabold">Simpan Perubahan</button>
+                    <button type="button" onclick="closeAdminEditParticipantModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-bold">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. DASHBOARD VIEW -->
+    <div id="dashboard-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+        <div class="lg:hidden flex items-center justify-between p-4 border-b border-white/10 bg-[#0d0d10] sticky top-0 z-30">
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleMobileSidebar()" class="w-9 h-9 rounded-lg glass flex items-center justify-center text-zinc-300">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <span class="font-display font-bold text-base text-white">no mc <span class="text-yellow-400">community</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-mono font-bold">● <span class="real-online-count">0</span> ONLINE</span>
+                <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-semibold">Logout</button>
+            </div>
+        </div>
+
+        <aside id="dashboard-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0c0c0f] border-r border-white/10 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out">
+            <div>
+                <div class="p-5 flex items-center justify-between border-b border-white/5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-black font-extrabold text-sm">N</div>
+                        <div class="leading-tight">
+                            <div class="font-display font-bold text-sm text-white">no mc <span class="text-yellow-400">community</span></div>
+                            <div class="text-[10px] text-zinc-500">Pro Signal &amp; Arena</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <nav class="p-3 space-y-1">
+                    <button onclick="switchDashTab('home')" data-tab="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 transition">
+                        <i class="fa-solid fa-house w-4 text-center"></i>
+                        <span>Home</span>
+                    </button>
+                    <button onclick="switchDashTab('competition')" data-tab="competition" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-trophy w-4 text-center text-amber-400"></i>
+                            <span>Competition</span>
+                        </div>
+                        <span id="comp-nav-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono">20:00</span>
+                    </button>
+                    <button onclick="switchDashTab('contest-guide')" data-tab="contest-guide" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-book-open w-4 text-center text-sky-400"></i>
+                            <span>Tutorial Kontes</span>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono">iOS/AND</span>
+                    </button>
+                    <button onclick="switchDashTab('signals')" data-tab="signals" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-bolt w-4 text-center text-yellow-400"></i>
+                            <span>Signals</span>
+                        </div>
+                        <span id="signals-live-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-mono">0 LIVE</span>
+                    </button>
+                    <button onclick="switchDashTab('chart')" data-tab="chart" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <i class="fa-solid fa-chart-line w-4 text-center"></i>
+                        <span>Chart</span>
+                    </button>
+                    <button onclick="switchDashTab('classroom')" data-tab="classroom" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-graduation-cap w-4 text-center"></i>
+                            <span>Classroom</span>
+                        </div>
+                        <span id="classroom-video-count" class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 text-[10px] font-mono">0</span>
+                    </button>
+                    <button onclick="switchDashTab('chat')" data-tab="chat" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-regular fa-comments w-4 text-center"></i>
+                            <span>Chat</span>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono real-online-count">0</span>
+                    </button>
+                    <button onclick="switchDashTab('pnl')" data-tab="pnl" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <i class="fa-solid fa-calendar-check w-4 text-center"></i>
+                        <span>My P&amp;L</span>
+                    </button>
+                    <button onclick="switchDashTab('news')" data-tab="news" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <i class="fa-regular fa-newspaper w-4 text-center"></i>
+                        <span>News</span>
+                    </button>
+                    <button onclick="switchDashTab('history')" data-tab="history" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-double w-4 text-center"></i>
+                            <span>Nothing Deleted</span>
+                        </div>
+                        <span id="history-badge-count" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">0</span>
+                    </button>
+                    <button onclick="switchDashTab('testimonials')" data-tab="testimonials" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <i class="fa-regular fa-star w-4 text-center"></i>
+                        <span>Testimonials</span>
+                    </button>
+                    <button onclick="switchDashTab('partners')" data-tab="partners" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">
+                        <i class="fa-solid fa-handshake w-4 text-center"></i>
+                        <span>Partners</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="p-3 border-t border-white/10 space-y-2">
+                <div class="p-3 rounded-xl bg-white/5 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <img id="sidebar-avatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-yellow-500/40 object-cover shrink-0 hidden">
+                        <div id="sidebar-avatar-fallback" class="w-8 h-8 rounded-full bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center text-yellow-400 font-bold text-xs shrink-0">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="truncate">
+                            <div class="flex items-center gap-1.5">
+                                <span id="sidebar-username" class="text-xs font-bold text-white truncate">Member</span>
+                                <span id="admin-role-pill" class="hidden px-1.5 py-0.5 rounded bg-yellow-500 text-black text-[9px] font-extrabold uppercase">ADMIN</span>
+                            </div>
+                            <div class="text-[10px] text-emerald-400">● Firebase Firestore Sync</div>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <div class="w-full bg-[#0d0d11] border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-4 overflow-x-auto">
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">LIVE</span>
+                    <button onclick="openApiModal()" id="api-connection-badge" class="text-[10px] px-2.5 py-0.5 rounded bg-white/5 hover:bg-yellow-500/20 hover:text-yellow-300 text-zinc-300 border border-white/10 font-mono transition">
+                        <i class="fa-solid fa-plug text-yellow-400 mr-1"></i><span id="feed-mode-label">Live WS + Stream</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-6 text-xs font-mono shrink-0">
+                    <div id="ticker-xau-box" class="flex items-center gap-2 px-2.5 py-1 rounded-lg transition">
+                        <span class="text-yellow-400 font-bold">XAU</span>
+                        <span id="ticker-xau-price" class="text-white font-bold">3,653.17</span>
+                        <span id="ticker-xau-change" class="text-emerald-400 text-[11px]">+2.48%</span>
+                    </div>
+                    <div id="ticker-btc-box" class="flex items-center gap-2 px-2.5 py-1 rounded-lg transition">
+                        <span class="text-amber-400 font-bold">BTC</span>
+                        <span id="ticker-btc-price" class="text-white font-bold">59,571.17</span>
+                        <span id="ticker-btc-change" class="text-emerald-400 text-[11px]">+1.28%</span>
+                    </div>
+                    <div id="ticker-wti-box" class="flex items-center gap-2 px-2.5 py-1 rounded-lg transition">
+                        <span class="text-sky-400 font-bold">WTI</span>
+                        <span id="ticker-wti-price" class="text-white font-bold">82.84</span>
+                        <span id="ticker-wti-change" class="text-rose-400 text-[11px]">-1.60%</span>
+                    </div>
+                </div>
+
+                <div class="hidden xl:flex items-center gap-2 shrink-0">
+                    <span id="live-clock" class="text-xs font-mono text-zinc-400">20:00:00 WIB</span>
+                </div>
+            </div>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+                <!-- HOME -->
+                <section id="tab-content-home" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                        <div class="lg:col-span-5 rounded-3xl glass p-6 flex flex-col items-center justify-between text-center relative overflow-hidden">
+                            <div class="z-10">
+                                <div class="text-xs text-zinc-400">Welcome back</div>
+                                <h2 id="home-greeting-user" class="font-display text-2xl font-bold text-white mt-0.5">Member</h2>
+                                <div id="home-ny-time" class="text-xs font-mono text-yellow-400 mt-1">Live Session Radar</div>
+                            </div>
+
+                            <div class="my-6 relative w-52 h-52 flex items-center justify-center">
+                                <div class="absolute inset-0 rounded-full bg-yellow-500/10 blur-xl"></div>
+                                <canvas id="globe-canvas" width="210" height="210" class="relative z-10"></canvas>
+                            </div>
+
+                            <div class="z-10 space-y-2 w-full">
+                                <div class="flex items-center justify-center gap-2 text-[11px] font-mono text-zinc-400">
+                                    <span>&lt;</span>
+                                    <span>ACTIVE SESSIONS: LONDON &amp; NEW YORK</span>
+                                    <span>&gt;</span>
+                                </div>
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span><span class="real-online-count">0</span> MEMBERS ONLINE REAL-TIME</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="rounded-3xl glass p-5 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">MARKETS</span>
+                                    <span class="text-xs font-mono text-emerald-400">● Live Stream</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div onclick="switchDashTab('signals', 'XAUUSD')" class="cursor-pointer p-4 rounded-2xl bg-[#111115] hover:border-yellow-500/50 border border-white/10 transition group">
+                                        <div class="flex items-center gap-2.5 mb-3">
+                                            <div class="w-8 h-8 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center font-bold text-xs">XAU</div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white group-hover:text-yellow-400 transition">Gold</div>
+                                                <div class="text-[10px] text-zinc-500">XAU/USD</div>
+                                            </div>
+                                        </div>
+                                        <div id="card-xau-price" class="font-mono text-lg font-bold text-white">3,653.17</div>
+                                        <div id="card-xau-change" class="font-mono text-xs text-emerald-400 mt-0.5">+2.48%</div>
+                                    </div>
+
+                                    <div onclick="switchDashTab('signals', 'BTCUSD')" class="cursor-pointer p-4 rounded-2xl bg-[#111115] hover:border-amber-500/50 border border-white/10 transition group">
+                                        <div class="flex items-center gap-2.5 mb-3">
+                                            <div class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs"><i class="fa-brands fa-bitcoin"></i></div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white group-hover:text-amber-400 transition">Bitcoin</div>
+                                                <div class="text-[10px] text-zinc-500">BTC/USD</div>
+                                            </div>
+                                        </div>
+                                        <div id="card-btc-price" class="font-mono text-lg font-bold text-white">59,571.17</div>
+                                        <div id="card-btc-change" class="font-mono text-xs text-emerald-400 mt-0.5">+1.28%</div>
+                                    </div>
+
+                                    <div onclick="switchDashTab('signals', 'WTI')" class="cursor-pointer p-4 rounded-2xl bg-[#111115] hover:border-sky-500/50 border border-white/10 transition group">
+                                        <div class="flex items-center gap-2.5 mb-3">
+                                            <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">OIL</div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white group-hover:text-sky-400 transition">US Oil</div>
+                                                <div class="text-[10px] text-zinc-500">WTI/USD</div>
+                                            </div>
+                                        </div>
+                                        <div id="card-wti-price" class="font-mono text-lg font-bold text-white">82.84</div>
+                                        <div id="card-wti-change" class="font-mono text-xs text-rose-400 mt-0.5">-1.60%</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="rounded-3xl glass p-5 space-y-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">TRADING &amp; ARENA</span>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="switchDashTab('competition')" class="p-4 rounded-2xl bg-[#111115] hover:bg-white/5 border border-amber-500/25 flex items-center gap-3 text-left transition">
+                                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">Competition</div>
+                                            <div class="text-[11px] text-zinc-400">Update tiap 20:00 WIB</div>
+                                        </div>
+                                    </button>
+                                    <button onclick="switchDashTab('contest-guide')" class="p-4 rounded-2xl bg-[#111115] hover:bg-white/5 border border-sky-500/25 flex items-center gap-3 text-left transition">
+                                        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">Tutorial Kontes</div>
+                                            <div class="text-[11px] text-zinc-400">Sandi Investor iOS &amp; Android</div>
+                                        </div>
+                                    </button>
+                                    <button onclick="switchDashTab('signals')" class="p-4 rounded-2xl bg-[#111115] hover:bg-white/5 border border-white/10 flex items-center gap-3 text-left transition">
+                                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">Real-Time Signals</div>
+                                            <div class="text-[11px] text-zinc-400">Auto-status TP/SL</div>
+                                        </div>
+                                    </button>
+                                    <button onclick="switchDashTab('chat')" class="p-4 rounded-2xl bg-[#111115] hover:bg-white/5 border border-white/10 flex items-center gap-3 text-left transition">
+                                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-regular fa-comments"></i></div>
+                                        <div>
+                                            <div class="text-sm font-bold text-white">Community Chat</div>
+                                            <div class="text-[11px] text-zinc-400">Real-time Firestore</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COMPETITION -->
+                <section id="tab-content-competition" class="hidden space-y-6">
+                    <div class="rounded-3xl glass-gold p-6 border border-yellow-500/30 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-2 text-yellow-400 text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-trophy text-sm"></i>
+                                <span>no mc community — Update Harian • Setiap 20:00 WIB</span>
+                            </div>
+                            <h2 id="contest-main-title" class="font-display text-2xl font-bold text-white mt-1">Trading Kontes NMC FX</h2>
+                            <p id="contest-acc-subtitle" class="text-xs text-zinc-300 mt-1">Otomatis update Return &amp; peringkat klasemen tiap jam 20:00 WIB via kata sandi investor (atau edit manual oleh Admin).</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-4 py-3 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-yellow-400 text-xs font-extrabold flex items-center gap-2 transition">
+                                <i class="fa-solid fa-shield-halved text-sm"></i><span class="admin-toggle-label">Admin Login</span>
+                            </button>
+                            <button onclick="openCompRegisterModal()" class="btn-gold px-5 py-3 rounded-xl text-xs font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-plus text-sm"></i>
+                                <span>Daftarkan Akun Trading</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN CONTEST SETTINGS PANEL -->
+                    <div id="admin-contest-settings-panel" class="hidden rounded-3xl glass-gold p-5 sm:p-6 border border-yellow-500/40 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded bg-yellow-500 text-black text-[11px] font-extrabold uppercase">ADMIN PANEL</span>
+                                <h3 class="text-sm font-bold text-white">Akses Daftar Peserta, Edit Persen, Atur Klasemen &amp; Acc Active</h3>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span id="ranking-mode-badge" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">Mode: Auto Return (%)</span>
+                                <button type="button" onclick="toggleContestLockMode()" id="contest-lock-toggle-btn" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-extrabold flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-lock-open text-sm"></i><span>Lock Fitur Lain: OFF</span>
+                                </button>
+                                <button type="button" onclick="resetWinnerOverride()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white font-extrabold flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-rotate-left text-sm text-yellow-400"></i><span>Auto Ranking</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="block text-zinc-400 mb-1">Judul Kontes</label>
+                                <input type="text" id="cfg-contest-title" value="Trading Kontes NMC FX" onchange="saveContestConfig()" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-zinc-400 mb-1">Link Broker Juno</label>
+                                <input type="text" id="cfg-juno-link" value="https://t.me/nmcfx123" onchange="saveContestConfig()" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-zinc-400 mb-1">Catatan Konfirmasi Admin</label>
+                                <input type="text" id="cfg-acc-note" value="Konfirmasi ke Admin Trading Kontes supaya di Acc Active" onchange="saveContestConfig()" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAMPILAN PRIBADI MEMBER -->
+                    <div id="member-private-stats-card" class="hidden rounded-3xl glass-gold p-5 sm:p-6 border border-emerald-500/30 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">PRIBADI MEMBER</span>
+                                <h3 class="font-display text-sm font-bold text-white">Statistik Akun Pribadi Saya</h3>
+                            </div>
+                            <span id="my-comp-status" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">-</span>
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
+                            <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
+                                <div class="text-[10px] text-zinc-400">EQUITY / SALDO</div>
+                                <div id="my-comp-balance" class="text-base font-extrabold text-white mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
+                                <div class="text-[10px] text-zinc-400">PNL</div>
+                                <div id="my-comp-pnl" class="text-base font-extrabold text-zinc-200 mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
+                                <div class="text-[10px] text-zinc-400">RETURN (%)</div>
+                                <div id="my-comp-return" class="text-base font-extrabold text-yellow-400 mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
+                                <div class="text-[10px] text-zinc-400">URUTAN KLASEMEN</div>
+                                <div id="my-comp-rank" class="text-base font-extrabold text-sky-400 mt-0.5">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PODIUM PEMENANG 1 - 5 -->
+                    <div class="rounded-3xl glass p-5 sm:p-6 space-y-4">
+                        <h3 class="font-display text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-yellow-400"></i> Podium Pemenang (1 — 5)
+                        </h3>
+                        <div id="podium-grid"></div>
+                    </div>
+
+                    <!-- Admin Add Competition Participant -->
+                    <div id="admin-comp-panel" class="hidden rounded-3xl glass-gold p-5 border border-yellow-500/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs font-bold text-yellow-400 uppercase tracking-wider">Admin: Tambah / Update Saldo, Persen Return &amp; Klasemen Peserta</div>
+                            <button onclick="seedDemoCompetition()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-bold text-sky-300">+ Isi Contoh Akun</button>
+                        </div>
+                        <form onsubmit="adminAddCompetitionEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-9 gap-3 text-xs">
+                            <input type="text" id="adm-comp-name" required placeholder="Nama Trader" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            <input type="text" id="adm-comp-wa" placeholder="No WA" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <input type="text" id="adm-comp-login" required placeholder="ID Akun (cth: 118240)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <input type="text" id="adm-comp-server" required value="JunoMarkets-Live" placeholder="Server" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            <select id="adm-comp-currency" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                                <option value="USD">USD</option>
+                                <option value="IDC" selected>IDC (Cent)</option>
+                                <option value="USC">USC (Cent)</option>
+                                <option value="CENT">CENT</option>
+                                <option value="IDR">IDR</option>
+                            </select>
+                            <input type="number" step="0.01" id="adm-comp-initial" required value="1000" placeholder="Initial" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <input type="number" step="0.01" id="adm-comp-balance" required value="1100" placeholder="Equity / Saldo" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <input type="number" step="0.01" id="adm-comp-return-pct" placeholder="Return % (opsional)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                            <select id="adm-comp-acc-status" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                                <option value="Active" selected>Active</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                            <button type="submit" class="sm:col-span-2 lg:col-span-9 btn-gold py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-satellite text-sm"></i>
+                                <span>Simpan ke Firestore (Doc ID = ID Akun)</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- LIVE KLASEMEN RETURN TABEL -->
+                    <div class="rounded-3xl glass p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                <h3 class="font-display text-base sm:text-lg font-bold text-white">Live Klasemen Return — Update Tiap Jam 20:00 WIB</h3>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-zinc-400 font-mono uppercase text-[11px]">
+                                        <th class="py-3.5 px-3">Rank</th>
+                                        <th class="py-3.5 px-3">Nama</th>
+                                        <th class="py-3.5 px-3">ID</th>
+                                        <th class="py-3.5 px-3 text-right">Return (%)</th>
+                                        <th class="py-3.5 px-3 text-center">Status</th>
+                                        <th id="comp-admin-th" class="py-3.5 px-3 hidden text-right">Admin (Klasemen &amp; Persen)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="competition-table-body" class="divide-y divide-white/5 font-mono"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- INFORMASI HADIAH & PERIODE -->
+                    <div class="rounded-3xl glass-gold p-5 sm:p-6 border border-yellow-500/30 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-display text-base font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-gift text-yellow-400"></i> Informasi Hadiah Trading Kontes
+                            </h3>
+                            <span class="px-3 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-300 text-[11px] font-mono font-bold">
+                                Periode: Minggu ke-3 &amp; ke-4 Akhir Tahun
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+                            <div class="p-3.5 rounded-2xl bg-black/50 border border-yellow-400/50">
+                                <div class="text-yellow-400 font-bold">🏆 Juara 1</div>
+                                <div class="text-lg font-extrabold text-emerald-400 mt-1">Rp 5.000.000</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-black/50 border border-zinc-400/40">
+                                <div class="text-zinc-200 font-bold">🏆 Juara 2</div>
+                                <div class="text-lg font-extrabold text-emerald-400 mt-1">Rp 3.000.000</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-black/50 border border-amber-700/50">
+                                <div class="text-amber-400 font-bold">🏆 Juara 3</div>
+                                <div class="text-lg font-extrabold text-emerald-400 mt-1">Rp 1.000.000</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-black/50 border border-white/15">
+                                <div class="text-zinc-300 font-bold">🏆 Juara 4</div>
+                                <div class="text-lg font-extrabold text-emerald-400 mt-1">Rp 500.000</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-black/50 border border-white/15">
+                                <div class="text-zinc-300 font-bold">🏆 Juara 5</div>
+                                <div class="text-lg font-extrabold text-emerald-400 mt-1">Rp 500.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TUTORIAL KONTES (DIBEDAKAN IOS & ANDROID + GAMBAR) -->
+                <section id="tab-content-contest-guide" class="hidden space-y-5">
+                    <div class="rounded-3xl glass p-6 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[10px] font-mono font-bold uppercase">TUTORIAL KONTES</span>
+                                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Cara Membuat Kata Sandi Investor MT5</h2>
+                                <p class="text-xs text-zinc-400 mt-1">Pilih perangkat <strong class="text-white">iOS</strong> atau <strong class="text-white">Android</strong> untuk melihat langkah dan gambar panduan.</p>
+                            </div>
+
+                            <div class="inline-flex p-1 rounded-2xl bg-black/60 border border-white/10">
+                                <button id="guide-btn-ios" type="button" onclick="switchGuideDevice('ios')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-500 text-black flex items-center gap-2 transition">
+                                    <i class="fa-brands fa-apple text-sm"></i>
+                                    <span>iOS (iPhone)</span>
+                                </button>
+                                <button id="guide-btn-android" type="button" onclick="switchGuideDevice('android')" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-2 transition">
+                                    <i class="fa-brands fa-android text-sm text-emerald-400"></i>
+                                    <span>Android</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PANDUAN IOS -->
+                        <div id="guide-panel-ios" class="space-y-4">
+                            <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200 flex items-start gap-2.5">
+                                <i class="fa-brands fa-apple text-base text-sky-400 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <strong class="text-white">Khusus Pengguna iOS:</strong> Masuk lewat menu <strong>Pengaturan</strong> di kanan bawah MT5, lalu pilih <strong>Investor (hanya baca)</strong>. Mengisi kata sandi utama di form ini <strong class="text-yellow-300">tidak mengubah kata sandi utama</strong> akun kamu.
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">1) Klik akun MT5</div>
+                                        <p class="text-zinc-300 leading-relaxed">Buka tab <strong class="text-white">Pengaturan</strong> di kanan bawah, lalu klik blok akun MT5 di bagian atas.</p>
+                                    </div>
+                                    <img src="assets/tutorial/ios-1-klik-akun-mt5.jpeg" alt="iOS Langkah 1: Klik akun MT5" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">2) Pilih akunnya</div>
+                                        <p class="text-zinc-300 leading-relaxed">Di halaman <strong class="text-white">Akun</strong>, pilih akun yang mau dibuatkan kata sandi investor.</p>
+                                    </div>
+                                    <img src="assets/tutorial/ios-2-pilih-akun.jpeg" alt="iOS Langkah 2: Pilih akun" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">3) Klik Ubah Kata Kunci</div>
+                                        <p class="text-zinc-300 leading-relaxed">Scroll ke bawah pada detail akun, lalu klik <strong class="text-white">Ubah Kata Kunci</strong>.</p>
+                                    </div>
+                                    <img src="assets/tutorial/ios-3-ubah-kata-kunci.jpeg" alt="iOS Langkah 3: Klik Ubah Kata Kunci" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">4) Pilih Investor</div>
+                                        <p class="text-zinc-300 leading-relaxed">Klik <strong class="text-emerald-400">Investor (hanya baca)</strong> untuk membuat sandi investor.</p>
+                                    </div>
+                                    <img src="assets/tutorial/ios-4-pilih-investor.jpeg" alt="iOS Langkah 4: Pilih Investor" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-yellow-500/30 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">5) Isi &amp; klik ubah</div>
+                                        <p class="text-zinc-300 leading-relaxed">Masukkan <strong class="text-white">kata sandi utama</strong> (tidak mengubah sandi utama), isi <strong class="text-white">Baru</strong> &amp; <strong class="text-white">Konfirmasi</strong>, lalu klik <strong class="text-sky-400">ubah</strong>.</p>
+                                    </div>
+                                    <img src="assets/tutorial/ios-5-isi-sandi.jpeg" alt="iOS Langkah 5: Isi sandi investor dan klik ubah" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PANDUAN ANDROID -->
+                        <div id="guide-panel-android" class="hidden space-y-4">
+                            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-200 flex items-start gap-2.5">
+                                <i class="fa-brands fa-android text-base text-emerald-400 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <strong class="text-white">Khusus Pengguna Android:</strong> Masuk lewat <strong>Mengelola akun</strong> → ikon <strong>titik tiga (⋮)</strong> di kanan atas → <strong>Ubah kata kunci investor</strong>. Mengisi sandi utama saat ini <strong class="text-yellow-300">tidak mengubah kata sandi utama</strong> kamu.
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">1) Klik Mengelola akun</div>
+                                        <p class="text-zinc-300 leading-relaxed">Buka menu samping di MT5 Android, lalu klik <strong class="text-sky-400">Mengelola akun</strong>.</p>
+                                    </div>
+                                    <img src="assets/tutorial/android-1-mengelola-akun.jpeg" alt="Android Langkah 1: Klik Mengelola akun" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">2) Klik titik 3 &amp; Ubah kata kunci</div>
+                                        <p class="text-zinc-300 leading-relaxed">Klik ikon <strong class="text-white">titik tiga (⋮)</strong> di kanan atas, lalu pilih <strong class="text-white">Ubah kata kunci</strong>.</p>
+                                    </div>
+                                    <img src="assets/tutorial/android-2-ubah-kata-kunci.jpeg" alt="Android Langkah 2: Klik titik 3 dan Ubah kata kunci" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-white/10 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">3) Pilih Ubah kata kunci investor</div>
+                                        <p class="text-zinc-300 leading-relaxed">Klik <strong class="text-emerald-400">Ubah kata kunci investor</strong> dari daftar menu sandi.</p>
+                                    </div>
+                                    <img src="assets/tutorial/android-3-pilih-investor.jpeg" alt="Android Langkah 3: Pilih Ubah kata kunci investor" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-[#111115] border border-yellow-500/30 space-y-2.5 flex flex-col justify-between">
+                                    <div class="space-y-1">
+                                        <div class="font-mono font-bold text-yellow-400">4) Isi sandi &amp; klik SIAP</div>
+                                        <p class="text-zinc-300 leading-relaxed">Isi <strong class="text-white">Kata kunci utama saat ini</strong> (tidak mengubah sandi utama), sandi investor baru &amp; konfirmasi, lalu klik <strong class="text-white">SIAP</strong>.</p>
+                                    </div>
+                                    <img src="assets/tutorial/android-4-isi-sandi-siap.jpeg" alt="Android Langkah 4: Isi sandi investor dan klik SIAP" loading="lazy" class="w-full h-56 object-contain rounded-xl border border-white/10 bg-black/60">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ALUR PENDAFTARAN KONTES -->
+                        <div class="pt-2 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-4 rounded-2xl bg-[#111115] border border-white/10 space-y-1">
+                                <div class="font-bold text-yellow-400 font-mono">Langkah Daftar A) Siapkan Akun Juno</div>
+                                <p class="text-zinc-300">Pastikan <strong class="text-white">ID Akun</strong>, <strong class="text-white">Server</strong>, dan <strong class="text-white">Kata Sandi Investor</strong> baru sudah kamu catat.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-[#111115] border border-white/10 space-y-1">
+                                <div class="font-bold text-yellow-400 font-mono">Langkah Daftar B) Isi Form Kontes</div>
+                                <p class="text-zinc-300">Buka tab <strong class="text-white">Competition</strong> → klik <strong class="text-white">Daftarkan Akun Trading</strong>, lalu isi data dan Kata Sandi Investor.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-[#111115] border border-white/10 space-y-1">
+                                <div class="font-bold text-yellow-400 font-mono">Langkah Daftar C) Konfirmasi Admin</div>
+                                <p class="text-zinc-300">Konfirmasi ke Admin supaya di-<strong>Acc Active</strong>. Return &amp; klasemen ter-update otomatis tiap jam <strong class="text-yellow-400">20:00 WIB</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SIGNALS -->
+                <section id="tab-content-signals" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="filterSignals('ALL')" data-filter="ALL" class="signal-filter-btn px-4 py-2 rounded-full text-xs font-bold bg-yellow-500 text-black transition">All Markets</button>
+                            <button onclick="filterSignals('XAUUSD')" data-filter="XAUUSD" class="signal-filter-btn px-4 py-2 rounded-full text-xs font-semibold glass text-zinc-300 hover:text-white transition">Gold (XAU/USD)</button>
+                            <button onclick="filterSignals('BTCUSD')" data-filter="BTCUSD" class="signal-filter-btn px-4 py-2 rounded-full text-xs font-semibold glass text-zinc-300 hover:text-white transition">Bitcoin (BTC/USD)</button>
+                            <button onclick="filterSignals('WTI')" data-filter="WTI" class="signal-filter-btn px-4 py-2 rounded-full text-xs font-semibold glass text-zinc-300 hover:text-white transition">US Oil (WTI)</button>
+                        </div>
+                        <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3.5 py-2 rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/40 text-yellow-400 text-xs font-bold transition">
+                            <i class="fa-solid fa-shield-halved mr-1"></i><span class="admin-toggle-label">Admin Login</span>
+                        </button>
+                    </div>
+
+                    <div id="admin-signal-panel" class="hidden rounded-3xl glass-gold p-5 border border-yellow-500/40 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Publish Live Trading Signal (Firestore Sync)</h3>
+                            <button onclick="clearCustomAdminSignals()" class="text-[11px] text-rose-400 hover:underline">Hapus Semua Custom Signal</button>
+                        </div>
+                        <form onsubmit="publishAdminSignal(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+                            <select id="adm-sig-symbol" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <option value="XAUUSD">XAU/USD (Gold)</option>
+                                <option value="BTCUSD">BTC/USD (Bitcoin)</option>
+                                <option value="WTI">WTI/USD (US Oil)</option>
+                            </select>
+                            <select id="adm-sig-dir" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <option value="BUY">BUY</option>
+                                <option value="SELL">SELL</option>
+                            </select>
+                            <select id="adm-sig-tf" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <option value="M5">M5</option>
+                                <option value="M15" selected>M15</option>
+                                <option value="H1">H1</option>
+                                <option value="H4">H4</option>
+                            </select>
+                            <input type="text" id="adm-sig-zone" required placeholder="Zone (3651 - 3655)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            <input type="text" id="adm-sig-sl" required placeholder="SL (3645.00)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            <input type="text" id="adm-sig-tp" required placeholder="TP1 / TP2 / TP3" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                            <button type="submit" class="sm:col-span-2 lg:col-span-6 btn-gold py-2.5 rounded-xl text-xs">Kirim Signal Real-Time</button>
+                        </form>
+                    </div>
+
+                    <div id="signals-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+                </section>
+
+                <!-- CHART -->
+                <section id="tab-content-chart" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="setTvSymbol('OANDA:XAUUSD', this)" class="tv-sym-btn px-3.5 py-1.5 rounded-xl bg-yellow-500 text-black text-xs font-bold transition">XAU/USD</button>
+                                <button onclick="setTvSymbol('BINANCE:BTCUSDT', this)" class="tv-sym-btn px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition">BTC/USDT</button>
+                                <button onclick="setTvSymbol('FX:EURUSD', this)" class="tv-sym-btn px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition">EUR/USD</button>
+                                <button onclick="setTvSymbol('TVC:USOIL', this)" class="tv-sym-btn px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition">WTI Oil</button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 font-mono text-xs" id="tv-tf-group">
+                                <button onclick="setTvTimeframe('5', this)" class="tv-tf-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300">M5</button>
+                                <button onclick="setTvTimeframe('15', this)" class="tv-tf-btn active px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300">M15</button>
+                                <button onclick="setTvTimeframe('60', this)" class="tv-tf-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300">H1</button>
+                                <button onclick="setTvTimeframe('240', this)" class="tv-tf-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300">H4</button>
+                                <button onclick="setTvTimeframe('D', this)" class="tv-tf-btn px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-zinc-300">D1</button>
+                            </div>
+                        </div>
+                        <div class="w-full h-[540px] rounded-2xl bg-[#09090b] border border-white/10 overflow-hidden">
+                            <div id="tv_advanced_chart" class="w-full h-full"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CLASSROOM -->
+                <section id="tab-content-classroom" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-display text-xl font-bold text-white">no mc community Classroom</h2>
+                            <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3.5 py-2 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-400 text-xs font-bold">
+                                <span class="admin-toggle-label">Admin Login</span>
+                            </button>
+                        </div>
+                        <div id="admin-classroom-panel" class="hidden p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 space-y-3">
+                            <form onsubmit="adminAddClassroomVideo(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <input type="text" id="cls-video-title" required placeholder="Judul Video" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <input type="url" id="cls-video-url" required placeholder="URL Video / YouTube" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <button type="submit" class="sm:col-span-2 btn-gold py-2.5 rounded-xl text-xs">Simpan Video ke Firestore</button>
+                            </form>
+                        </div>
+                        <div id="classroom-videos-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- CHAT -->
+                <section id="tab-content-chat" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-4 rounded-3xl glass p-5 space-y-3">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-white">Online Members</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold real-online-count">0</span>
+                            </div>
+                            <ul id="online-members-list" class="space-y-2 max-h-[380px] overflow-y-auto text-xs"></ul>
+                        </div>
+                        <div class="lg:col-span-8 rounded-3xl glass p-6 flex flex-col h-[520px]">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                                <h3 class="text-sm font-bold text-white">no mc community — Live Room</h3>
+                                <div class="flex items-center gap-2">
+                                    <button id="admin-clear-all-btn" onclick="adminClearAllChat()" class="hidden px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400 text-[11px] font-bold">Hapus Semua Chat</button>
+                                    <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-400 text-[11px] font-bold"><span class="admin-toggle-label">Admin Login</span></button>
+                                </div>
+                            </div>
+                            <div id="chat-messages-box" class="flex-1 overflow-y-auto py-4 space-y-3 text-xs"></div>
+                            <form id="firestore-chat-form" class="pt-3 border-t border-white/10 flex gap-2">
+                                <input type="text" id="chat-input" placeholder="Tulis pesan ke komunitas..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-yellow-500">
+                                <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-xs">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY P&L -->
+                <section id="tab-content-pnl" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-6 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs text-zinc-400 uppercase tracking-wider">Monthly Net Profit</span>
+                                <div id="pnl-total-display" class="font-mono text-3xl font-extrabold text-zinc-200 mt-1">$0.00</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3.5 py-2 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-400 text-xs font-bold"><span class="admin-toggle-label">Admin Login</span></button>
+                                <button id="pnl-reset-btn" onclick="adminResetPnl()" class="hidden px-3.5 py-2 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold">Reset P&amp;L</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="p-4 rounded-2xl bg-[#111115]"><div id="pnl-green-days" class="font-mono text-xl font-bold text-emerald-400">0</div><div class="text-xs text-zinc-400">Green entries</div></div>
+                            <div class="p-4 rounded-2xl bg-[#111115]"><div id="pnl-red-days" class="font-mono text-xl font-bold text-rose-400">0</div><div class="text-xs text-zinc-400">Red entries</div></div>
+                            <div class="p-4 rounded-2xl bg-[#111115]"><div id="pnl-best-entry" class="font-mono text-xl font-bold text-yellow-400">$0.00</div><div class="text-xs text-zinc-400">Best entry</div></div>
+                        </div>
+                        <div id="admin-pnl-panel" class="hidden p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/30">
+                            <form onsubmit="adminAddPnlEntry(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                                <input type="text" id="pnl-entry-pair" required placeholder="Pair (XAU/USD BUY)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <input type="number" step="0.01" id="pnl-entry-amount" required placeholder="Nominal USD" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <input type="text" id="pnl-entry-note" placeholder="Catatan" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <button type="submit" class="btn-gold py-2.5 rounded-xl text-xs">+ Simpan Jurnal</button>
+                            </form>
+                        </div>
+                        <div id="pnl-entries-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- NEWS -->
+                <section id="tab-content-news" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-6 space-y-4">
+                        <h3 class="font-display text-lg font-bold text-white">USD High-Impact News &amp; Verdict</h3>
+                        <div class="p-4 rounded-2xl bg-[#111115] border border-white/5 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold mr-2">HIGH</span>
+                                <span class="font-bold text-white">Non-Farm Employment Change (NFP)</span>
+                            </div>
+                            <span class="font-mono text-yellow-400">20:30 WIB</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTHING DELETED -->
+                <section id="tab-content-history" class="hidden space-y-6">
+                    <div class="rounded-3xl glass p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <h2 class="font-display text-2xl font-bold text-white">Nothing Deleted Ledger</h2>
+                            <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3.5 py-2 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-400 text-xs font-bold"><span class="admin-toggle-label">Admin Login</span></button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-zinc-400 font-mono uppercase">
+                                        <th class="py-3 px-3">Date</th>
+                                        <th class="py-3 px-3">Pair</th>
+                                        <th class="py-3 px-3">Note</th>
+                                        <th class="py-3 px-3">Result</th>
+                                        <th id="history-admin-th" class="py-3 px-3 hidden text-right">Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body" class="divide-y divide-white/5 font-mono"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TESTIMONIALS -->
+                <section id="tab-content-testimonials" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="font-display text-xl font-bold text-white">Member Testimonials</h3>
+                            <button onclick="toggleAdminAuth()" class="admin-toggle-btn px-3.5 py-2 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-yellow-400 text-xs font-bold"><span class="admin-toggle-label">Admin Login</span></button>
+                        </div>
+                        <div id="admin-testi-panel" class="hidden p-4 rounded-2xl bg-yellow-500/10 border border-yellow-500/30">
+                            <form onsubmit="adminAddTestimonial(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <input type="text" id="testi-tg-user" required placeholder="Username Telegram" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <input type="text" id="testi-result-tag" placeholder="Profit (+$420)" class="px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                                <textarea id="testi-quote" rows="2" required placeholder="Kata-kata testimoni..." class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white"></textarea>
+                                <button type="submit" class="sm:col-span-2 btn-gold py-2.5 rounded-xl text-xs">Publish Testimoni</button>
+                            </form>
+                        </div>
+                        <div id="testimonials-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- PARTNERS -->
+                <section id="tab-content-partners" class="hidden space-y-4">
+                    <div class="rounded-3xl glass p-6 text-center max-w-xl mx-auto space-y-4">
+                        <h3 class="font-display text-xl font-bold text-white">no mc community Partners</h3>
+                        <button onclick="copyReferralLink()" class="btn-gold px-6 py-3 rounded-full text-xs">Copy Your Invite Link</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- COMPETITION ACCOUNT REGISTRATION MODAL -->
+    <div id="comp-register-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-md rounded-3xl glass-gold p-6 border border-yellow-500/30 space-y-4">
+            <button onclick="closeCompRegisterModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="font-display text-lg font-bold text-white">Daftar Akun Trading Kontes</h3>
+            <p class="text-[11px] text-zinc-400 -mt-2">Return &amp; peringkat klasemen otomatis update tiap jam <span class="text-yellow-400 font-semibold">20:00 WIB</span> via kata sandi investor.</p>
+            <form onsubmit="submitCompetitionRegistration(event)" class="space-y-3 text-xs">
+                <input type="text" id="comp-reg-name" required placeholder="Nama" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                <input type="tel" id="comp-reg-wa" required placeholder="No WA (contoh: 081234567890)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                <input type="email" id="comp-reg-email" required placeholder="Email (sesuai akun login web)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="text" id="comp-reg-login" required placeholder="ID Akun (cth: 118240)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                    <input type="text" id="comp-reg-server" required value="JunoMarkets-Live" placeholder="Server" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white">
+                </div>
+                <input type="password" id="comp-reg-investor-pass" required placeholder="Kata Sandi Investor" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="comp-reg-currency" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                        <option value="USD">USD</option>
+                        <option value="IDC" selected>IDC (Cent)</option>
+                        <option value="USC">USC (Cent)</option>
+                        <option value="CENT">CENT</option>
+                        <option value="IDR">IDR</option>
+                    </select>
+                    <input type="number" step="0.01" id="comp-reg-deposit" required value="1000" placeholder="Modal Awal (Initial)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/10 text-white font-mono">
+                </div>
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-xs">Daftarkan Akun &amp; Konfirmasi ke Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const TELEGRAM_URL = 'https://t.me/nmcfx123';
+        const ADMIN_PASS = '2026';
+
+        const marketState = {
+            XAUUSD: { price: 3653.17, prevPrice: 3653.17, openPrice: 3564.76, changePct: 2.48 },
+            BTCUSD: { price: 59571.17, prevPrice: 59571.17, openPrice: 58818.30, changePct: 1.28 },
+            WTI:    { price: 82.84,   prevPrice: 82.84,   openPrice: 84.19,    changePct: -1.60 }
+        };
+
+        let isAdminAuthenticated = false;
+        let contestLockNonContestTabs = false;
+        let manualWinnerIds = [];
+        let customAdminSignals = [];
+        let competitionEntries = [];
+        let pnlEntries = [];
+        let nothingDeletedRecords = [];
+        let adminTestimonials = [];
+        let classroomVideos = [];
+        let currentSignalFilter = 'ALL';
+        let tvSymbol = 'OANDA:XAUUSD';
+        let tvInterval = '15';
+        let tdSocket = null;
+        let binanceSocket = null;
+        window.currentAuthEmail = '';
+
+        window.switchGuideDevice = function(device) {
+            const isIos = device === 'ios';
+            document.getElementById('guide-panel-ios')?.classList.toggle('hidden', !isIos);
+            document.getElementById('guide-panel-android')?.classList.toggle('hidden', isIos);
+
+            const btnIos = document.getElementById('guide-btn-ios');
+            const btnAndroid = document.getElementById('guide-btn-android');
+            if (btnIos) {
+                btnIos.className = isIos
+                    ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-500 text-black flex items-center gap-2 transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-2 transition';
+            }
+            if (btnAndroid) {
+                btnAndroid.className = !isIos
+                    ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-yellow-500 text-black flex items-center gap-2 transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-2 transition';
+            }
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderCol = type === 'success' ? 'border-emerald-500/50 text-emerald-300' : 'border-yellow-500/50 text-yellow-300';
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#141419] border ${borderCol} shadow-2xl text-xs font-medium`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-bolt text-yellow-400'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function detectCurrency(rawCurrency, balance, initial, activePositionsText = '') {
+            const c = String(rawCurrency || '').trim().toUpperCase();
+            if (c) return c;
+            const posText = String(activePositionsText || '').toUpperCase();
+            if (posText.includes('IDC')) return 'IDC';
+            if (posText.includes('USC')) return 'USC';
+            if (posText.includes('CENT')) return 'CENT';
+            if (posText.includes('IDR')) return 'IDR';
+            if (Number(balance || 0) > 10000000) return 'IDR';
+            if (Number(balance || 0) > 50000 && Number(initial || 0) <= 5000) return 'IDC';
+            return 'USD';
+        }
+
+        function formatAccountAmount(value, currency = 'USD', withSign = false) {
+            const num = Number(value || 0);
+            const curr = String(currency || 'USD').trim().toUpperCase();
+            const absFormatted = curr === 'IDR'
+                ? Math.abs(num).toLocaleString('id-ID', { maximumFractionDigits: 0 })
+                : Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const sign = num < 0 ? '-' : (withSign && num > 0 ? '+' : '');
+
+            if (curr === 'IDR') {
+                return `${sign}Rp ${absFormatted}`;
+            }
+            if (curr === 'IDC' || curr === 'USC' || curr === 'CENT' || curr === 'CNT') {
+                return `${sign}${absFormatted} ${curr}`;
+            }
+            return `${sign}$${absFormatted}`;
+        }
+
+        function formatSignedPct(pct) {
+            const num = Number(pct);
+            if (!Number.isFinite(num)) return '0.00%';
+            if (num > 0) return `+${num.toFixed(2)}%`;
+            if (num < 0) return `${num.toFixed(2)}%`;
+            return '0.00%';
+        }
+
+        function maskAccountId(rawId, showSuffixOnly = false) {
+            const s = String(rawId || '').trim();
+            if (!s) return 'XXXX';
+            if (s.length <= 4) return 'XXXX';
+            const tail = s.slice(-4);
+            return showSuffixOnly ? `••${tail}` : `XXXX${tail}`;
+        }
+
+        function resolveInitialAndReturn(entry) {
+            const rawBalance = entry.balance != null && entry.balance !== '' ? Number(entry.balance) : 0;
+            const balance = Number.isFinite(rawBalance) ? +rawBalance.toFixed(2) : 0;
+            const rawEquity = entry.equity != null && entry.equity !== '' ? Number(entry.equity) : balance;
+            const equity = Number.isFinite(rawEquity) ? +rawEquity.toFixed(2) : balance;
+
+            const hasExplicitPct = (entry.returnPct !== undefined && entry.returnPct !== null && entry.returnPct !== '' && Number.isFinite(Number(entry.returnPct)))
+                || (entry.profitPct !== undefined && entry.profitPct !== null && entry.profitPct !== '' && Number.isFinite(Number(entry.profitPct)));
+            const explicitPct = Number(entry.returnPct ?? entry.profitPct ?? NaN);
+
+            let initial = Number(entry.initial ?? entry.initialBalance ?? NaN);
+
+            if (hasExplicitPct) {
+                if (!Number.isFinite(initial) || initial <= 0) {
+                    initial = equity > 0 ? equity : (balance > 0 ? balance : 1000);
+                }
+                return { initial, balance, equity, returnPct: +explicitPct.toFixed(2) };
+            }
+
+            if (!Number.isFinite(initial) || initial <= 0) {
+                initial = equity > 0 ? equity : (balance > 0 ? balance : 0);
+            }
+
+            const returnPct = initial > 0 ? +(((equity - initial) / initial) * 100).toFixed(2) : 0;
+            return { initial, balance, equity, returnPct };
+        }
+
+        function resolveAccountStatusLabel(entry) {
+            const st = String(entry.accountStatus || '').trim();
+            if (st) return st;
+            return entry.approved ? 'Active' : 'Pending';
+        }
+
+        function getOrderedCompetitionEntries() {
+            const enriched = competitionEntries.map(p => {
+                const { initial, balance, equity, returnPct } = resolveInitialAndReturn(p);
+                const currency = detectCurrency(p.currency, equity, initial, p.activePositionsText);
+                const accountStatus = resolveAccountStatusLabel(p);
+                const displayName = p.traderName || p.name || 'Peserta';
+                const pnl = Number.isFinite(Number(p.pnl)) ? +Number(p.pnl).toFixed(2) : +(equity - initial).toFixed(2);
+                return { ...p, name: displayName, currency, initial, balance, equity, pnl, returnPct, accountStatus };
+            });
+
+            if (manualWinnerIds.length) {
+                enriched.sort((a, b) => {
+                    const ia = manualWinnerIds.indexOf(a.id);
+                    const ib = manualWinnerIds.indexOf(b.id);
+                    if (ia !== -1 && ib !== -1) return ia - ib;
+                    if (ia !== -1) return -1;
+                    if (ib !== -1) return 1;
+                    return b.returnPct - a.returnPct;
+                });
+            } else {
+                enriched.sort((a, b) => b.returnPct - a.returnPct);
+            }
+            return enriched;
+        }
+
+        function initRealTimeMarketStream() {
+            const savedTdKey = localStorage.getItem('nmc_td_apikey') || '';
+            const labelEl = document.getElementById('feed-mode-label');
+            if (tdSocket) { try { tdSocket.close(); } catch (_) {} tdSocket = null; }
+            if (binanceSocket) { try { binanceSocket.close(); } catch (_) {} binanceSocket = null; }
+
+            if (savedTdKey) {
+                if (labelEl) labelEl.textContent = 'TwelveData WS Live';
+                try {
+                    tdSocket = new WebSocket(`wss://ws.twelvedata.com/v1/quotes/price?apikey=${encodeURIComponent(savedTdKey)}`);
+                    tdSocket.onmessage = (evt) => {
+                        const msg = JSON.parse(evt.data);
+                        if (msg.event === 'price' && msg.price) {
+                            const p = parseFloat(msg.price);
+                            if (msg.symbol === 'XAU/USD') applyLiveTick('XAUUSD', p);
+                            if (msg.symbol === 'BTC/USD') applyLiveTick('BTCUSD', p);
+                            if (msg.symbol === 'WTI/USD') applyLiveTick('WTI', p);
+                        }
+                    };
+                    return;
+                } catch (_) {}
+            }
+            if (labelEl) labelEl.textContent = 'Live WS + Stream';
+            try {
+                binanceSocket = new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@miniTicker');
+                binanceSocket.onmessage = (evt) => {
+                    const data = JSON.parse(evt.data);
+                    if (data && data.c) applyLiveTick('BTCUSD', parseFloat(data.c));
+                };
+            } catch (_) {}
+        }
+
+        function applyLiveTick(symbol, newPrice) {
+            if (!marketState[symbol] || Number.isNaN(newPrice)) return;
+            marketState[symbol].prevPrice = marketState[symbol].price;
+            marketState[symbol].price = +newPrice.toFixed(2);
+            const open = marketState[symbol].openPrice || newPrice;
+            marketState[symbol].changePct = +(((newPrice - open) / open) * 100).toFixed(2);
+            updatePriceDOM();
+        }
+
+        function updatePriceDOM() {
+            const setTxt = (sel, txt) => document.querySelectorAll(sel).forEach(el => el.textContent = txt);
+            const xau = marketState.XAUUSD.price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const btc = marketState.BTCUSD.price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            const wti = marketState.WTI.price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            setTxt('.landing-xau', xau); setTxt('#ticker-xau-price', xau); setTxt('#card-xau-price', xau); setTxt('#phone-live-xau', xau);
+            setTxt('.landing-btc', btc); setTxt('#ticker-btc-price', btc); setTxt('#card-btc-price', btc);
+            setTxt('.landing-wti', wti); setTxt('#ticker-wti-price', wti); setTxt('#card-wti-price', wti);
+            const clk = document.getElementById('live-clock');
+            if (clk) clk.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+        }
+
+        function simulateLiveMarketTicks() {
+            applyLiveTick('XAUUSD', +(marketState.XAUUSD.price + (Math.random() - 0.49) * 0.45).toFixed(2));
+            applyLiveTick('WTI', +(marketState.WTI.price + (Math.random() - 0.50) * 0.05).toFixed(2));
+            if (!binanceSocket || binanceSocket.readyState !== WebSocket.OPEN) {
+                applyLiveTick('BTCUSD', +(marketState.BTCUSD.price + (Math.random() - 0.49) * 10.5).toFixed(2));
+            }
+        }
+
+        window.toggleContestLockMode = function() {
+            if (!isAdminAuthenticated) return;
+            contestLockNonContestTabs = !contestLockNonContestTabs;
+            const btn = document.getElementById('contest-lock-toggle-btn');
+            if (btn) {
+                btn.innerHTML = contestLockNonContestTabs
+                    ? '<i class="fa-solid fa-lock text-sm"></i><span>Lock Fitur Lain: ON</span>'
+                    : '<i class="fa-solid fa-lock-open text-sm"></i><span>Lock Fitur Lain: OFF</span>';
+            }
+            showToast(contestLockNonContestTabs ? 'Fitur non-kontes dikunci untuk member.' : 'Semua fitur dibuka kembali.', 'success');
+        };
+
+        window.saveContestConfig = function() {
+            const title = document.getElementById('cfg-contest-title')?.value || 'Trading Kontes NMC FX';
+            const junoLink = document.getElementById('cfg-juno-link')?.value || TELEGRAM_URL;
+            const accNote = document.getElementById('cfg-acc-note')?.value || 'Konfirmasi ke Admin Trading Kontes supaya di Acc Active';
+            localStorage.setItem('nmc_contest_cfg', JSON.stringify({ title, junoLink, accNote }));
+            const tEl = document.getElementById('contest-main-title');
+            if (tEl) tEl.textContent = title;
+            showToast('Pengaturan kontes disimpan.', 'success');
+        };
+
+        window.adminMoveRank = function(entryId, delta) {
+            if (!isAdminAuthenticated) return;
+            const orderedIds = getOrderedCompetitionEntries().map(e => e.id).filter(Boolean);
+            const idx = orderedIds.indexOf(entryId);
+            if (idx === -1) return;
+            const targetIdx = Math.max(0, Math.min(orderedIds.length - 1, idx + delta));
+            if (targetIdx === idx) return;
+            const [moved] = orderedIds.splice(idx, 1);
+            orderedIds.splice(targetIdx, 0, moved);
+            manualWinnerIds = orderedIds;
+            renderCompetitionLeaderboard();
+            showToast(`Peringkat diubah ke #${targetIdx + 1} (Mode Manual Klasemen).`, 'success');
+        };
+
+        window.resetWinnerOverride = function() {
+            manualWinnerIds = [];
+            renderCompetitionLeaderboard();
+            showToast('Urutan kembali ke mode otomatis berdasarkan Return (%).', 'info');
+        };
+
+        window.openAdminEditParticipantModal = function(entryId) {
+            if (!isAdminAuthenticated) return;
+            const ordered = getOrderedCompetitionEntries();
+            const idx = ordered.findIndex(x => x.id === entryId);
+            const item = ordered[idx];
+            if (!item) return;
+
+            document.getElementById('edit-part-id').value = item.id;
+            document.getElementById('edit-part-doc-info').textContent = `ID Akun: ${item.junoId || item.login || item.id} • Server: ${item.server || '-'}`;
+            document.getElementById('edit-part-name').value = item.name || '';
+            document.getElementById('edit-part-return').value = Number(item.returnPct ?? 0);
+            document.getElementById('edit-part-rank').value = idx + 1;
+            document.getElementById('edit-part-balance').value = Number(item.equity ?? item.balance ?? 0);
+            document.getElementById('edit-part-status').value = resolveAccountStatusLabel(item);
+
+            const modal = document.getElementById('admin-edit-participant-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeAdminEditParticipantModal = function() {
+            const modal = document.getElementById('admin-edit-participant-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.submitAdminEditParticipant = async function(e) {
+            e.preventDefault();
+            if (!isAdminAuthenticated) return;
+            const id = document.getElementById('edit-part-id').value.trim();
+            const traderName = document.getElementById('edit-part-name').value.trim();
+            const returnPct = parseFloat(document.getElementById('edit-part-return').value);
+            const rankInput = parseInt(document.getElementById('edit-part-rank').value, 10);
+            const balanceVal = parseFloat(document.getElementById('edit-part-balance').value);
+            const statusVal = document.getElementById('edit-part-status').value || 'Active';
+
+            const updatePayload = {
+                name: traderName,
+                traderName,
+                returnPct: Number.isFinite(returnPct) ? +returnPct.toFixed(2) : 0,
+                profitPct: Number.isFinite(returnPct) ? +returnPct.toFixed(2) : 0,
+                accountStatus: statusVal,
+                approved: statusVal === 'Active'
+            };
+
+            if (Number.isFinite(balanceVal)) {
+                updatePayload.balance = +balanceVal.toFixed(2);
+                updatePayload.equity = +balanceVal.toFixed(2);
+            }
+
+            if (typeof window.fsUpdateCompetitionEntry === 'function') {
+                await window.fsUpdateCompetitionEntry(id, updatePayload);
+            }
+
+            const existingIdx = competitionEntries.findIndex(x => x.id === id);
+            if (existingIdx !== -1) {
+                competitionEntries[existingIdx] = { ...competitionEntries[existingIdx], ...updatePayload };
+            }
+
+            if (Number.isFinite(rankInput) && rankInput >= 1) {
+                const orderedIds = getOrderedCompetitionEntries().map(x => x.id).filter(Boolean);
+                const curPos = orderedIds.indexOf(id);
+                if (curPos !== -1) {
+                    orderedIds.splice(curPos, 1);
+                    const destPos = Math.min(orderedIds.length, rankInput - 1);
+                    orderedIds.splice(destPos, 0, id);
+                    manualWinnerIds = orderedIds;
+                }
+            }
+
+            closeAdminEditParticipantModal();
+            renderCompetitionLeaderboard();
+            showToast(`Data ${traderName} & persentase berhasil diupdate!`, 'success');
+        };
+
+        function syncAdminUI() {
+            document.getElementById('admin-role-pill')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.querySelectorAll('.chat-admin-badge').forEach(el => el.classList.toggle('hidden', !isAdminAuthenticated));
+            document.getElementById('admin-clear-all-btn')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-signal-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-contest-settings-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-comp-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('comp-admin-th')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-pnl-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('pnl-reset-btn')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('history-admin-th')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-testi-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+            document.getElementById('admin-classroom-panel')?.classList.toggle('hidden', !isAdminAuthenticated);
+
+            document.querySelectorAll('.admin-toggle-label').forEach(el => {
+                el.textContent = isAdminAuthenticated ? 'Exit Admin' : 'Admin Login';
+            });
+
+            renderPnlSection();
+            renderHistoryTable();
+            renderTestimonialsSection();
+            renderClassroomVideos();
+            renderCompetitionLeaderboard();
+        }
+
+        window.toggleAdminAuth = function() {
+            if (isAdminAuthenticated) {
+                isAdminAuthenticated = false;
+                syncAdminUI();
+                renderSignalsCards();
+                if (typeof window.rerenderChatBox === 'function') window.rerenderChatBox();
+                showToast('Mode Admin dimatikan.', 'info');
+                return;
+            }
+            const inputPw = prompt('Masukkan Password Admin:');
+            if (inputPw === null) return;
+            if (inputPw === ADMIN_PASS) {
+                isAdminAuthenticated = true;
+                syncAdminUI();
+                renderSignalsCards();
+                if (typeof window.rerenderChatBox === 'function') window.rerenderChatBox();
+                showToast('Mode Admin aktif! Anda bisa edit persen & klasemen.', 'success');
+            } else {
+                showToast('Password admin salah!', 'info');
+            }
+        };
+
+        function getStatusBadgeStyle(statusLabel) {
+            const st = String(statusLabel || '').toLowerCase();
+            if (st === 'active') return 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+            if (st === 'auth failed') return 'bg-rose-500/15 text-rose-400 border border-rose-500/30';
+            return 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+
+        function renderCompetitionLeaderboard() {
+            const tbody = document.getElementById('competition-table-body');
+            const podiumEl = document.getElementById('podium-grid');
+            if (!tbody) return;
+
+            const enriched = getOrderedCompetitionEntries();
+            const modeBadge = document.getElementById('ranking-mode-badge');
+            if (modeBadge) {
+                modeBadge.textContent = manualWinnerIds.length ? 'Mode: Manual Klasemen' : 'Mode: Auto Return (%)';
+            }
+
+            const myCard = document.getElementById('member-private-stats-card');
+            const currentEmail = (window.currentAuthEmail || '').toLowerCase();
+            const myIndex = currentEmail ? enriched.findIndex(x => String(x.email || '').toLowerCase() === currentEmail) : -1;
+            if (myCard && myIndex !== -1) {
+                const me = enriched[myIndex];
+                myCard.classList.remove('hidden');
+                document.getElementById('my-comp-balance').textContent = formatAccountAmount(me.equity, me.currency);
+                document.getElementById('my-comp-pnl').textContent = formatAccountAmount(me.pnl, me.currency, true);
+                document.getElementById('my-comp-pnl').className = `text-base font-extrabold mt-0.5 ${me.pnl > 0 ? 'text-emerald-400' : me.pnl < 0 ? 'text-rose-400' : 'text-zinc-200'}`;
+                document.getElementById('my-comp-return').textContent = formatSignedPct(me.returnPct);
+                document.getElementById('my-comp-rank').textContent = `#${myIndex + 1} dari ${enriched.length}`;
+                document.getElementById('my-comp-status').textContent = me.accountStatus;
+            } else if (myCard) {
+                myCard.classList.add('hidden');
+            }
+
+            if (podiumEl) {
+                podiumEl.innerHTML = [0, 1, 2, 3, 4].map(i => {
+                    const item = enriched[i];
+                    if (!item) {
+                        return `
+                        <div class="podium-row-item ${i === 0 ? 'rank-1' : ''}">
+                            <div class="podium-row-left">
+                                <span class="podium-row-rank">🏆 #${i + 1}</span>
+                                <span class="podium-row-name text-zinc-500 font-semibold">Kosong</span>
+                            </div>
+                            <div class="podium-row-right">
+                                <span class="podium-row-return text-zinc-500">0.00%</span>
+                            </div>
+                        </div>`;
+                    }
+                    const retColor = item.returnPct > 0 ? 'text-emerald-400' : item.returnPct < 0 ? 'text-rose-400' : 'text-zinc-200';
+                    const statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold ${getStatusBadgeStyle(item.accountStatus)}">${item.accountStatus}</span>`;
+                    return `
+                    <div class="podium-row-item ${i === 0 ? 'rank-1' : ''}">
+                        <div class="podium-row-left">
+                            <span class="podium-row-rank">🏆 #${i + 1}</span>
+                            <span class="podium-row-name">${item.name}</span>
+                        </div>
+                        <div class="podium-row-right">
+                            <span class="podium-row-return ${retColor}">${formatSignedPct(item.returnPct)}</span>
+                            ${statusBadge}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            tbody.innerHTML = enriched.map((item, idx) => {
+                const retColor = item.returnPct > 0 ? 'text-emerald-400' : item.returnPct < 0 ? 'text-rose-400' : 'text-zinc-300';
+                const displayId = isAdminAuthenticated ? (item.junoId || item.login || item.id) : maskAccountId(item.junoId || item.login || item.id);
+                return `
+                <tr class="hover:bg-white/[0.04]">
+                    <td class="py-3.5 px-3 font-bold text-sm ${idx < 5 ? 'text-yellow-400' : 'text-zinc-300'}">#${idx + 1}</td>
+                    <td class="py-3.5 px-3 font-sans font-bold text-white">
+                        <div class="text-sm">${item.name}</div>
+                        ${isAdminAuthenticated && item.whatsapp ? `<div class="text-[11px] font-mono text-sky-400">WA: ${item.whatsapp}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-3 text-zinc-400">${displayId}</td>
+                    <td class="py-3.5 px-3 text-right font-bold text-sm ${retColor}">${formatSignedPct(item.returnPct)}</td>
+                    <td class="py-3.5 px-3 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${getStatusBadgeStyle(item.accountStatus)}">${item.accountStatus}</span>
+                    </td>
+                    ${isAdminAuthenticated ? `
+                    <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center justify-end gap-2">
+                            <button onclick="adminMoveRank('${item.id}', -1)" title="Naik Rank" class="klasemen-btn-arrow bg-white/10 hover:bg-white/20 border border-white/15 text-white">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                            <button onclick="adminMoveRank('${item.id}', 1)" title="Turun Rank" class="klasemen-btn-arrow bg-white/10 hover:bg-white/20 border border-white/15 text-white">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </button>
+                            <button onclick="openAdminEditParticipantModal('${item.id}')" class="klasemen-btn-action bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/50 text-yellow-300">
+                                <i class="fa-solid fa-percent"></i>
+                                <span>Edit % / Rank</span>
+                            </button>
+                            <button onclick="window.fsToggleContestAcc('${item.id}', ${!item.approved})" class="klasemen-btn-action ${item.approved ? 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300' : 'bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300'}">
+                                <i class="fa-solid ${item.approved ? 'fa-user-clock' : 'fa-circle-check'}"></i>
+                                <span>${item.approved ? 'Un-Acc' : 'Acc Active'}</span>
+                            </button>
+                            <button onclick="window.fsDeleteCompetitionEntry('${item.id}')" title="Hapus Peserta" class="klasemen-btn-arrow bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>` : ''}
+                </tr>`;
+            }).join('') || `<tr><td colspan="6" class="py-8 text-center text-zinc-500 italic">Belum ada peserta terdaftar.</td></tr>`;
+        }
+
+        window.openCompRegisterModal = () => { const m = document.getElementById('comp-register-modal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+        window.closeCompRegisterModal = () => { const m = document.getElementById('comp-register-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+        window.submitCompetitionRegistration = async function(e) {
+            e.preventDefault();
+            const loginId = document.getElementById('comp-reg-login').value.trim();
+            const initial = parseFloat(document.getElementById('comp-reg-deposit').value) || 1000;
+            const currency = document.getElementById('comp-reg-currency').value || 'USD';
+            const traderName = document.getElementById('comp-reg-name').value.trim();
+            const whatsapp = document.getElementById('comp-reg-wa').value.trim();
+            const email = document.getElementById('comp-reg-email').value.trim();
+            const investorPassword = document.getElementById('comp-reg-investor-pass').value.trim();
+            await window.fsAddCompetitionEntry({
+                name: traderName,
+                traderName,
+                whatsapp,
+                email,
+                login: loginId,
+                junoId: loginId,
+                investorPassword,
+                server: document.getElementById('comp-reg-server').value.trim(),
+                currency,
+                initial,
+                balance: initial,
+                equity: initial,
+                pnl: 0,
+                returnPct: 0,
+                accountStatus: 'Pending',
+                approved: false
+            });
+            closeCompRegisterModal();
+            e.target.reset();
+        };
+
+        window.adminAddCompetitionEntry = async function(e) {
+            e.preventDefault();
+            const loginId = document.getElementById('adm-comp-login').value.trim();
+            const initial = parseFloat(document.getElementById('adm-comp-initial').value) || 1000;
+            const balance = parseFloat(document.getElementById('adm-comp-balance').value) || initial;
+            const rawPct = document.getElementById('adm-comp-return-pct').value;
+            const returnPct = rawPct !== '' && Number.isFinite(parseFloat(rawPct))
+                ? +parseFloat(rawPct).toFixed(2)
+                : (initial > 0 ? +(((balance - initial) / initial) * 100).toFixed(2) : 0);
+            const currency = document.getElementById('adm-comp-currency').value || 'USD';
+            const statusVal = document.getElementById('adm-comp-acc-status').value || 'Active';
+            const approved = statusVal === 'Active';
+            const traderName = document.getElementById('adm-comp-name').value.trim();
+            const whatsapp = document.getElementById('adm-comp-wa').value.trim();
+            await window.fsAddCompetitionEntry({
+                name: traderName,
+                traderName,
+                whatsapp,
+                login: loginId,
+                junoId: loginId,
+                server: document.getElementById('adm-comp-server').value.trim(),
+                currency,
+                initial,
+                balance,
+                equity: balance,
+                pnl: +(balance - initial).toFixed(2),
+                returnPct,
+                accountStatus: statusVal,
+                approved
+            });
+            e.target.reset();
+        };
+
+        window.seedDemoCompetition = async function() {
+            const demos = [
+                { name: 'Reyhan_FX', traderName: 'Reyhan_FX', whatsapp: '081234000111', login: '118240', junoId: '118240', server: 'JunoMarkets-Live', currency: 'IDC', initial: 100000, balance: 110000, equity: 110000, pnl: 10000, returnPct: 10.0, accountStatus: 'Active', approved: true },
+                { name: 'Dimas_Gold', traderName: 'Dimas_Gold', whatsapp: '081234000222', login: '901145', junoId: '901145', server: 'JunoMarkets-Live', currency: 'USD', initial: 1000, balance: 1050, equity: 1050, pnl: 50, returnPct: 5.0, accountStatus: 'Active', approved: true },
+                { name: 'Nadia_Scalp', traderName: 'Nadia_Scalp', whatsapp: '081234000333', login: '901189', junoId: '901189', server: 'JunoMarkets-Live', currency: 'IDR', initial: 10000000, balance: 9500000, equity: 9500000, pnl: -500000, returnPct: -5.0, accountStatus: 'Active', approved: true }
+            ];
+            for (const d of demos) await window.fsAddCompetitionEntry(d);
+        };
+
+        function renderSignalsCards() {
+            const box = document.getElementById('signals-cards-container');
+            if (!box) return;
+            const list = customAdminSignals.filter(s => currentSignalFilter === 'ALL' || s.symbol === currentSignalFilter);
+            document.getElementById('signals-live-badge').textContent = `${customAdminSignals.length} LIVE`;
+            box.innerHTML = list.map(s => `
+                <div class="rounded-3xl glass p-5 border border-white/10 space-y-2 text-xs font-mono">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white">${s.pairLabel || s.symbol} (${s.tf || 'M15'})</span>
+                        <span class="px-2 py-0.5 rounded ${s.direction === 'BUY' ? 'bg-sky-500/20 text-sky-400' : 'bg-rose-500/20 text-rose-400'} font-bold">${s.direction}</span>
+                    </div>
+                    <div class="text-zinc-300">Zone: ${s.zone} | SL: ${s.sl} | TP: ${s.tp}</div>
+                    ${isAdminAuthenticated ? `<button onclick="window.fsDeleteSignal('${s.id}')" class="text-rose-400 hover:underline">Hapus Signal</button>` : ''}
+                </div>`).join('') || `<div class="col-span-2 p-6 text-center text-zinc-500 italic">Belum ada custom signal.</div>`;
+        }
+        window.filterSignals = (f) => { currentSignalFilter = f; renderSignalsCards(); };
+        window.publishAdminSignal = async function(e) {
+            e.preventDefault();
+            await window.fsAddSignal({
+                symbol: document.getElementById('adm-sig-symbol').value,
+                pairLabel: document.getElementById('adm-sig-symbol').value,
+                direction: document.getElementById('adm-sig-dir').value,
+                tf: document.getElementById('adm-sig-tf').value,
+                zone: document.getElementById('adm-sig-zone').value,
+                sl: document.getElementById('adm-sig-sl').value,
+                tp: document.getElementById('adm-sig-tp').value
+            });
+            e.target.reset();
+        };
+        window.clearCustomAdminSignals = () => window.fsClearCustomSignals(customAdminSignals.map(s => s.id));
+
+        function renderPnlSection() {
+            const total = pnlEntries.reduce((s, e) => s + Number(e.amount || 0), 0);
+            document.getElementById('pnl-total-display').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('pnl-green-days').textContent = pnlEntries.filter(e => Number(e.amount) >= 0).length;
+            document.getElementById('pnl-red-days').textContent = pnlEntries.filter(e => Number(e.amount) < 0).length;
+            const best = pnlEntries.length ? Math.max(...pnlEntries.map(e => Number(e.amount || 0))) : 0;
+            document.getElementById('pnl-best-entry').textContent = `$${best.toFixed(2)}`;
+            const listEl = document.getElementById('pnl-entries-list');
+            if (listEl) listEl.innerHTML = pnlEntries.map(e => `
+                <div class="p-3 rounded-xl bg-[#111115] flex justify-between items-center font-mono">
+                    <span>${e.pair} — ${e.note || ''}</span>
+                    <span class="${Number(e.amount) >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${Number(e.amount) >= 0 ? '+' : ''}$${Number(e.amount).toFixed(2)}</span>
+                </div>`).join('') || '<p class="text-zinc-500 italic">Belum ada entry tercatat.</p>';
+        }
+        window.adminAddPnlEntry = async function(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('pnl-entry-amount').value) || 0;
+            const pair = document.getElementById('pnl-entry-pair').value;
+            const note = document.getElementById('pnl-entry-note').value;
+            await window.fsAddPnlAndHistory({ pair, amount, note }, { pair, note, result: `${amount >= 0 ? '+' : ''}$${amount.toFixed(2)}` });
+            e.target.reset();
+        };
+        window.adminResetPnl = () => window.fsResetPnl(pnlEntries.map(e => e.id));
+
+        function renderHistoryTable() {
+            document.getElementById('history-badge-count').textContent = nothingDeletedRecords.length;
+            const tbody = document.getElementById('history-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = nothingDeletedRecords.map(r => `
+                <tr>
+                    <td class="py-2.5 px-3 text-zinc-400">${r.date || 'LIVE'}</td>
+                    <td class="py-2.5 px-3 text-white font-bold">${r.pair || '-'}</td>
+                    <td class="py-2.5 px-3 text-zinc-300">${r.note || '-'}</td>
+                    <td class="py-2.5 px-3 text-emerald-400 font-bold">${r.result || '-'}</td>
+                    ${isAdminAuthenticated ? `<td class="py-2.5 px-3 text-right"><button onclick="window.fsDeleteHistoryRecord('${r.id}')" class="text-rose-400"><i class="fa-solid fa-trash"></i></button></td>` : ''}
+                </tr>`).join('') || '<tr><td colspan="5" class="py-6 text-center text-zinc-500 italic">Belum ada riwayat.</td></tr>';
+        }
+
+        function renderTestimonialsSection() {
+            const box = document.getElementById('testimonials-list');
+            if (!box) return;
+            box.innerHTML = adminTestimonials.map(t => `
+                <div class="p-4 rounded-2xl bg-[#111115] border border-white/10 space-y-2">
+                    <div class="flex justify-between font-bold"><span class="text-yellow-400">${t.user}</span><span class="text-emerald-400">${t.tag || ''}</span></div>
+                    <p class="text-zinc-300">${t.quote}</p>
+                    ${isAdminAuthenticated ? `<button onclick="window.fsDeleteTestimonial('${t.id}')" class="text-rose-400 text-[11px]">Hapus</button>` : ''}
+                </div>`).join('') || '<p class="text-zinc-500 italic col-span-2">Belum ada testimoni.</p>';
+        }
+        window.adminAddTestimonial = async function(e) {
+            e.preventDefault();
+            await window.fsAddTestimonial({ user: document.getElementById('testi-tg-user').value, tag: document.getElementById('testi-result-tag').value, quote: document.getElementById('testi-quote').value });
+            e.target.reset();
+        };
+
+        function renderClassroomVideos() {
+            document.getElementById('classroom-video-count').textContent = classroomVideos.length;
+            const box = document.getElementById('classroom-videos-list');
+            if (!box) return;
+            box.innerHTML = classroomVideos.map(v => `
+                <div class="p-4 rounded-2xl bg-[#111115] border border-white/10 space-y-2">
+                    <div class="font-bold text-white">${v.title}</div>
+                    <a href="${v.url}" target="_blank" class="text-sky-400 underline break-all">${v.url}</a>
+                    ${isAdminAuthenticated ? `<div><button onclick="window.fsDeleteClassroomVideo('${v.id}')" class="text-rose-400 text-[11px]">Hapus</button></div>` : ''}
+                </div>`).join('') || '<p class="text-zinc-500 italic col-span-2">Classroom masih kosong.</p>';
+        }
+        window.adminAddClassroomVideo = async function(e) {
+            e.preventDefault();
+            await window.fsAddClassroomVideo({ title: document.getElementById('cls-video-title').value, url: document.getElementById('cls-video-url').value });
+            e.target.reset();
+        };
+
+        window.switchDashTab = function(tabName) {
+            if (contestLockNonContestTabs && !isAdminAuthenticated && tabName !== 'competition' && tabName !== 'contest-guide') {
+                showToast('Fitur ini dikunci selama mode kontes berlangsung.', 'info');
+                tabName = 'competition';
+            }
+            document.querySelectorAll('[id^="tab-content-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-content-${tabName}`)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabName;
+                btn.className = active
+                    ? 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 transition'
+                    : 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition';
+            });
+            if (tabName === 'chart') renderTradingViewChart();
+        };
+
+        function renderTradingViewChart() {
+            const box = document.getElementById('tv_advanced_chart');
+            if (!box || typeof TradingView === 'undefined') return;
+            box.innerHTML = '';
+            new TradingView.widget({ container_id: 'tv_advanced_chart', autosize: true, symbol: tvSymbol, interval: tvInterval, theme: 'dark', style: '1', locale: 'en' });
+        }
+        window.setTvSymbol = (sym) => { tvSymbol = sym; renderTradingViewChart(); };
+        window.setTvTimeframe = (tf, btn) => {
+            tvInterval = tf;
+            document.querySelectorAll('.tv-tf-btn').forEach(b => b.classList.remove('active'));
+            btn?.classList.add('active');
+            renderTradingViewChart();
+        };
+
+        window.openAuthModal = (mode) => { const m = document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex'); switchAuthTab(mode); };
+        window.closeAuthModal = () => { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+        window.switchAuthTab = (mode) => {
+            const isReg = mode === 'register';
+            document.getElementById('register-name-field').classList.toggle('hidden', !isReg);
+            document.getElementById('tab-login').className = !isReg ? 'py-2 rounded-lg text-xs font-bold bg-yellow-500 text-black' : 'py-2 rounded-lg text-xs font-bold text-zinc-400';
+            document.getElementById('tab-register').className = isReg ? 'py-2 rounded-lg text-xs font-bold bg-yellow-500 text-black' : 'py-2 rounded-lg text-xs font-bold text-zinc-400';
+        };
+        window.openApiModal = () => { const m = document.getElementById('api-config-modal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+        window.closeApiModal = () => { const m = document.getElementById('api-config-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+        window.saveApiConfig = () => { localStorage.setItem('nmc_td_apikey', document.getElementById('td-api-key-input').value.trim()); closeApiModal(); initRealTimeMarketStream(); };
+        window.clearApiConfig = () => { localStorage.removeItem('nmc_td_apikey'); closeApiModal(); initRealTimeMarketStream(); };
+        window.toggleMobileSidebar = () => document.getElementById('dashboard-sidebar').classList.toggle('-translate-x-full');
+        window.copyReferralLink = () => { navigator.clipboard?.writeText(TELEGRAM_URL); showToast('Link Telegram disalin!', 'success'); };
+        window.selectPhoneRisk = (lvl) => { document.getElementById('phone-risk-status').textContent = lvl === 'high' ? 'High Risk Active • TP1 +50 pips' : lvl === 'low' ? 'Low Risk Active • TP1 +20 pips' : 'Medium Risk Active • TP1 +30 pips'; };
+
+        function renderTelegramQr() {
+            const el = document.getElementById('telegram-qr-code');
+            if (el && typeof QRCode !== 'undefined') { el.innerHTML = ''; new QRCode(el, { text: TELEGRAM_URL, width: 64, height: 64 }); }
+        }
+
+        function drawGlobe() {
+            const c = document.getElementById('globe-canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.strokeStyle = 'rgba(234,179,8,0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(105, 105, 80, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(105, 105, 36, 80, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(105, 105, 80, 30, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        window.onload = function() {
+            renderTelegramQr();
+            drawGlobe();
+            initRealTimeMarketStream();
+            setInterval(simulateLiveMarketTicks, 1500);
+        };
+    </script>
+
+    <!-- FIREBASE REAL-TIME MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth, GoogleAuthProvider, signInWithPopup,
+            signInWithEmailAndPassword, createUserWithEmailAndPassword,
+            updateProfile, signOut, onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, updateDoc, deleteDoc,
+            collection, addDoc, query, orderBy, limit,
+            onSnapshot, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyACFG_OZxxEl-Wlx5YXrpjWasgHWyCA9No",
+            authDomain: "no-mc-community.firebaseapp.com",
+            projectId: "no-mc-community",
+            storageBucket: "no-mc-community.firebasestorage.app",
+            messagingSenderId: "786527303444",
+            appId: "1:786527303444:web:13ae3392ba003e57a13401",
+            measurementId: "G-PEHHNBSRKK"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        let activeUser = null;
+        let unsubListeners = [];
+        let heartbeatTimer = null;
+        let latestChatDocs = [];
+
+        window.fsAddCompetitionEntry = async function(payload) {
+            try {
+                const docId = String(payload.junoId || payload.login || Date.now()).trim();
+                await setDoc(doc(db, "contest_participants", docId), {
+                    ...payload,
+                    junoId: docId,
+                    createdAt: serverTimestamp()
+                }, { merge: true });
+                showToast(`Akun ${payload.name} (#${docId}) terdaftar! Konfirmasi ke Admin & update tiap 20:00 WIB.`, 'success');
+            } catch (err) {
+                showToast('Gagal daftar kompetisi: ' + (err.code || err.message), 'info');
+            }
+        };
+
+        window.fsUpdateCompetitionEntry = async function(id, payload) {
+            try {
+                await updateDoc(doc(db, "contest_participants", id), {
+                    ...payload,
+                    updatedAt: serverTimestamp()
+                });
+            } catch (err) {
+                showToast('Gagal simpan ke Firestore: ' + (err.code || err.message), 'info');
+            }
+        };
+
+        window.fsToggleContestAcc = async function(id, nextState) {
+            try {
+                await updateDoc(doc(db, "contest_participants", id), {
+                    approved: nextState,
+                    accountStatus: nextState ? 'Active' : 'Pending'
+                });
+                showToast(nextState ? 'Akun di-Acc Active!' : 'Status Acc dicabut.', 'success');
+            } catch (err) {
+                showToast('Gagal ubah status Acc: ' + (err.code || err.message), 'info');
+            }
+        };
+
+        window.fsDeleteCompetitionEntry = async function(id) {
+            try {
+                await deleteDoc(doc(db, "contest_participants", id));
+                showToast('Peserta dihapus.', 'success');
+            } catch (err) {
+                showToast('Gagal hapus peserta: ' + (err.code || err.message), 'info');
+            }
+        };
+
+        window.fsAddSignal = async (p) => { await addDoc(collection(db, "admin_signals"), { ...p, createdAt: serverTimestamp() }); showToast('Signal tersimpan!', 'success'); };
+        window.fsDeleteSignal = async (id) => { await deleteDoc(doc(db, "admin_signals", id)); showToast('Signal dihapus.', 'success'); };
+        window.fsClearCustomSignals = async (ids) => { await Promise.all(ids.map(id => deleteDoc(doc(db, "admin_signals", id)))); showToast('Semua signal dihapus.', 'success'); };
+        window.fsAddPnlAndHistory = async (pnl, hist) => { await addDoc(collection(db, "pnl_entries"), { ...pnl, createdAt: serverTimestamp() }); await addDoc(collection(db, "nothing_deleted"), { ...hist, createdAt: serverTimestamp() }); showToast('Jurnal tersimpan!', 'success'); };
+        window.fsResetPnl = async (ids) => { await Promise.all(ids.map(id => deleteDoc(doc(db, "pnl_entries", id)))); showToast('P&L direset.', 'info'); };
+        window.fsDeleteHistoryRecord = async (id) => { await deleteDoc(doc(db, "nothing_deleted", id)); showToast('Riwayat dihapus.', 'success'); };
+        window.fsAddTestimonial = async (p) => { await addDoc(collection(db, "testimonials"), { ...p, createdAt: serverTimestamp() }); showToast('Testimoni tersimpan!', 'success'); };
+        window.fsDeleteTestimonial = async (id) => { await deleteDoc(doc(db, "testimonials", id)); showToast('Testimoni dihapus.', 'success'); };
+        window.fsAddClassroomVideo = async (p) => { await addDoc(collection(db, "classroom_videos"), { ...p, createdAt: serverTimestamp() }); showToast('Video tersimpan!', 'success'); };
+        window.fsDeleteClassroomVideo = async (id) => { await deleteDoc(doc(db, "classroom_videos", id)); showToast('Video dihapus.', 'success'); };
+
+        function renderChatMessagesList() {
+            const box = document.getElementById('chat-messages-box');
+            if (!box) return;
+            box.innerHTML = latestChatDocs.length ? '' : '<p class="text-zinc-500 italic">Belum ada pesan.</p>';
+            latestChatDocs.forEach(({ id, data: m }) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 rounded-2xl bg-white/5 border border-white/5 max-w-md flex items-start justify-between gap-3';
+                div.innerHTML = `<div><span class="font-bold text-yellow-400">@${m.senderName || 'Member'}:</span> <span class="text-zinc-200 ml-1">${m.text || ''}</span></div>`;
+                if (isAdminAuthenticated) {
+                    const b = document.createElement('button');
+                    b.className = 'text-rose-400 text-[11px]'; b.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    b.onclick = () => deleteDoc(doc(db, "messages", id));
+                    div.appendChild(b);
+                }
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+        window.rerenderChatBox = renderChatMessagesList;
+        window.adminClearAllChat = async () => { await Promise.all(latestChatDocs.map(({ id }) => deleteDoc(doc(db, "messages", id)))); showToast('Chat dibersihkan.', 'success'); };
+
+        function stopRealtimeListeners() {
+            unsubListeners.forEach(u => { try { u(); } catch (_) {} });
+            unsubListeners = [];
+            if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        }
+
+        function startRealtimeListeners(user, displayName) {
+            stopRealtimeListeners();
+            const writePresence = () => setDoc(doc(db, "online_users", user.uid), { uid: user.uid, name: displayName, lastActive: serverTimestamp() }, { merge: true }).catch(() => {});
+            writePresence();
+            heartbeatTimer = setInterval(writePresence, 20000);
+
+            unsubListeners.push(onSnapshot(collection(db, "online_users"), (snap) => {
+                document.querySelectorAll('.real-online-count').forEach(el => el.textContent = snap.size);
+                const listEl = document.getElementById('online-members-list');
+                if (listEl) listEl.innerHTML = snap.docs.map(d => `<li class="p-2 rounded-xl bg-white/5">${d.data().name || 'Member'}</li>`).join('') || '<li class="text-zinc-500 italic">Belum ada member online.</li>';
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(50)), (snap) => {
+                latestChatDocs = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+                renderChatMessagesList();
+            }));
+
+            unsubListeners.push(onSnapshot(collection(db, "contest_participants"), (snap) => {
+                competitionEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderCompetitionLeaderboard();
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "admin_signals"), orderBy("createdAt", "desc")), (snap) => {
+                customAdminSignals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderSignalsCards();
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "pnl_entries"), orderBy("createdAt", "desc")), (snap) => {
+                pnlEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderPnlSection();
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "nothing_deleted"), orderBy("createdAt", "desc")), (snap) => {
+                nothingDeletedRecords = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderHistoryTable();
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "testimonials"), orderBy("createdAt", "desc")), (snap) => {
+                adminTestimonials = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderTestimonialsSection();
+            }));
+
+            unsubListeners.push(onSnapshot(query(collection(db, "classroom_videos"), orderBy("createdAt", "desc")), (snap) => {
+                classroomVideos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderClassroomVideos();
+            }));
+        }
+
+        window.loginWithGoogle = async () => { try { await signInWithPopup(auth, provider); closeAuthModal(); } catch (err) { showToast("Login gagal: " + err.message, "info"); } };
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const username = document.getElementById('auth-username').value.trim();
+            const isRegister = !document.getElementById('register-name-field').classList.contains('hidden');
+            try {
+                if (isRegister) {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (username) await updateProfile(cred.user, { displayName: username });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+                closeAuthModal();
+            } catch (err) {
+                showToast("Auth error: " + err.message, "info");
+            }
+        };
+
+        window.logout = async () => {
+            const uid = activeUser?.uid;
+            stopRealtimeListeners();
+            if (uid) try { await deleteDoc(doc(db, "online_users", uid)); } catch (_) {}
+            await signOut(auth);
+            window.currentAuthEmail = '';
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            activeUser = user;
+            window.currentAuthEmail = user ? (user.email || '') : '';
+            if (user) {
+                const name = user.displayName || user.email?.split('@')[0] || 'Member';
+                document.getElementById('landing-view').classList.add('hidden');
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                document.getElementById('sidebar-username').textContent = name;
+                document.getElementById('home-greeting-user').textContent = name;
+                startRealtimeListeners(user, name);
+                drawGlobe();
+            } else {
+                stopRealtimeListeners();
+            }
+            renderCompetitionLeaderboard();
+        });
+
+        document.getElementById('firestore-chat-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text || !activeUser) return;
+            inp.value = '';
+            await addDoc(collection(db, "messages"), {
+                uid: activeUser.uid,
+                senderName: isAdminAuthenticated ? `${activeUser.displayName || 'Admin'} (ADMIN)` : (activeUser.displayName || activeUser.email?.split('@')[0] || 'Member'),
+                text, createdAt: serverTimestamp()
+            });
+        });
+    </script>
+</body>
+</html>

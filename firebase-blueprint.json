@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "OnlineUser": {
+      "title": "OnlineUser",
+      "description": "Member presence heartbeat document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "lastActive"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time community chat message.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "senderName", "text", "createdAt"]
+    },
+    "ContestParticipant": {
+      "title": "ContestParticipant",
+      "description": "MT5 trading competition participant entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "traderName": { "type": "string", "maxLength": 120 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "login": { "type": "string", "maxLength": 64 },
+        "junoId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "investorPassword": { "type": "string", "maxLength": 128 },
+        "server": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["USD", "IDC", "USC", "CENT", "IDR"] },
+        "initial": { "type": "number" },
+        "balance": { "type": "number" },
+        "equity": { "type": "number" },
+        "pnl": { "type": "number" },
+        "returnPct": { "type": "number" },
+        "profitPct": { "type": "number" },
+        "accountStatus": { "type": "string", "enum": ["Active", "Pending", "Auth Failed"] },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["traderName", "junoId", "server", "currency", "initial", "balance", "equity", "accountStatus", "approved"]
+    },
+    "ContestConfig": {
+      "title": "ContestConfig",
+      "description": "Global competition settings controlled by admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "junoLink": { "type": "string", "maxLength": 300 },
+        "accNote": { "type": "string", "maxLength": 400 },
+        "lockOtherTabs": { "type": "boolean" },
+        "manualWinnerIds": { "type": "array" }
+      },
+      "required": ["title", "junoLink", "accNote", "lockOtherTabs", "manualWinnerIds"]
+    },
+    "AdminSignal": {
+      "title": "AdminSignal",
+      "description": "Trading signal published by admin.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "maxLength": 32 },
+        "pairLabel": { "type": "string", "maxLength": 48 },
+        "direction": { "type": "string", "enum": ["BUY", "SELL"] },
+        "tf": { "type": "string", "maxLength": 12 },
+        "zone": { "type": "string", "maxLength": 80 },
+        "sl": { "type": "string", "maxLength": 80 },
+        "tp": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "direction", "zone", "sl", "tp", "createdAt"]
+    },
+    "PnlEntry": {
+      "title": "PnlEntry",
+      "description": "Monthly P&L journal entry.",
+      "type": "object",
+      "properties": {
+        "pair": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pair", "amount", "createdAt"]
+    },
+    "NothingDeletedRecord": {
+      "title": "NothingDeletedRecord",
+      "description": "Immutable trade ledger record.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 40 },
+        "pair": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 300 },
+        "result": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pair", "result", "createdAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Member testimonial published by admin.",
+      "type": "object",
+      "properties": {
+        "user": { "type": "string", "maxLength": 120 },
+        "tag": { "type": "string", "maxLength": 80 },
+        "quote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user", "quote", "createdAt"]
+    },
+    "ClassroomVideo": {
+      "title": "ClassroomVideo",
+      "description": "Educational video link for members.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "url": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "url", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/online_users/{userId}": {
+      "schema": { "$ref": "#/entities/OnlineUser" },
+      "description": "Active online members presence list."
+    },
+    "/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Community chat messages."
+    },
+    "/contest_participants/{entryId}": {
+      "schema": { "$ref": "#/entities/ContestParticipant" },
+      "description": "MT5 competition entries."
+    },
+    "/contest_config/{docId}": {
+      "schema": { "$ref": "#/entities/ContestConfig" },
+      "description": "Competition global configuration."
+    },
+    "/admin_signals/{docId}": {
+      "schema": { "$ref": "#/entities/AdminSignal" },
+      "description": "Live trading signals published by admin."
+    },
+    "/pnl_entries/{docId}": {
+      "schema": { "$ref": "#/entities/PnlEntry" },
+      "description": "Monthly P&L entries."
+    },
+    "/nothing_deleted/{docId}": {
+      "schema": { "$ref": "#/entities/NothingDeletedRecord" },
+      "description": "Transparent Nothing Deleted trade history ledger."
+    },
+    "/testimonials/{docId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Community testimonials."
+    },
+    "/classroom_videos/{docId}": {
+      "schema": { "$ref": "#/entities/ClassroomVideo" },
+      "description": "Classroom educational video links."
+    }
+  }
+}

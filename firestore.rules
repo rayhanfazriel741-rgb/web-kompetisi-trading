@@ -1,0 +1,233 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'rayhanfazriel741@gmail.com';
+    }
+
+    function isValidOnlineUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'lastActive'])
+        && data.keys().hasOnly(['uid', 'name', 'lastActive'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.lastActive == request.time;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['uid', 'senderName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'senderName', 'text', 'createdAt'])
+        && data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128
+        && data.senderName is string && data.senderName.size() > 0 && data.senderName.size() <= 120
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+        && data.createdAt == request.time;
+    }
+
+    function isValidParticipant(data) {
+      return data.keys().hasAll(['traderName', 'junoId', 'server', 'currency', 'initial', 'balance', 'equity', 'accountStatus', 'approved'])
+        && data.keys().hasOnly([
+          'name', 'traderName', 'whatsapp', 'email', 'login', 'junoId',
+          'investorPassword', 'server', 'currency', 'initial', 'balance',
+          'equity', 'pnl', 'returnPct', 'profitPct', 'accountStatus',
+          'approved', 'activePositionsText', 'createdAt', 'updatedAt'
+        ])
+        && data.traderName is string && data.traderName.size() > 0 && data.traderName.size() <= 120
+        && (!('name' in data) || (data.name is string && data.name.size() <= 120))
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('login' in data) || (data.login is string && data.login.size() <= 64))
+        && data.junoId is string && data.junoId.size() > 0 && data.junoId.size() <= 64
+        && (!('investorPassword' in data) || (data.investorPassword is string && data.investorPassword.size() <= 128))
+        && data.server is string && data.server.size() > 0 && data.server.size() <= 120
+        && data.currency in ['USD', 'IDC', 'USC', 'CENT', 'IDR']
+        && data.initial is number
+        && data.balance is number
+        && data.equity is number
+        && (!('pnl' in data) || data.pnl is number)
+        && (!('returnPct' in data) || data.returnPct is number)
+        && (!('profitPct' in data) || data.profitPct is number)
+        && data.accountStatus in ['Active', 'Pending', 'Auth Failed']
+        && data.approved is bool
+        && (!('activePositionsText' in data) || (data.activePositionsText is string && data.activePositionsText.size() <= 500));
+    }
+
+    function isValidContestConfig(data) {
+      return data.keys().hasAll(['title', 'junoLink', 'accNote', 'lockOtherTabs', 'manualWinnerIds'])
+        && data.keys().hasOnly(['title', 'junoLink', 'accNote', 'lockOtherTabs', 'manualWinnerIds'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.junoLink is string && data.junoLink.size() <= 300
+        && data.accNote is string && data.accNote.size() <= 400
+        && data.lockOtherTabs is bool
+        && data.manualWinnerIds is list && data.manualWinnerIds.size() <= 200
+        && (data.manualWinnerIds.size() == 0 || data.manualWinnerIds[0] is string);
+    }
+
+    function isValidSignal(data) {
+      return data.keys().hasAll(['symbol', 'direction', 'zone', 'sl', 'tp', 'createdAt'])
+        && data.keys().hasOnly(['symbol', 'pairLabel', 'direction', 'tf', 'zone', 'sl', 'tp', 'createdAt'])
+        && data.symbol is string && data.symbol.size() > 0 && data.symbol.size() <= 32
+        && (!('pairLabel' in data) || (data.pairLabel is string && data.pairLabel.size() <= 48))
+        && data.direction in ['BUY', 'SELL']
+        && (!('tf' in data) || (data.tf is string && data.tf.size() <= 12))
+        && data.zone is string && data.zone.size() > 0 && data.zone.size() <= 80
+        && data.sl is string && data.sl.size() > 0 && data.sl.size() <= 80
+        && data.tp is string && data.tp.size() > 0 && data.tp.size() <= 120
+        && data.createdAt == request.time;
+    }
+
+    function isValidPnlEntry(data) {
+      return data.keys().hasAll(['pair', 'amount', 'createdAt'])
+        && data.keys().hasOnly(['pair', 'amount', 'note', 'createdAt'])
+        && data.pair is string && data.pair.size() > 0 && data.pair.size() <= 80
+        && data.amount is number
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.createdAt == request.time;
+    }
+
+    function isValidNothingDeleted(data) {
+      return data.keys().hasAll(['pair', 'result', 'createdAt'])
+        && data.keys().hasOnly(['date', 'pair', 'note', 'result', 'createdAt'])
+        && (!('date' in data) || (data.date is string && data.date.size() <= 40))
+        && data.pair is string && data.pair.size() > 0 && data.pair.size() <= 80
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.result is string && data.result.size() > 0 && data.result.size() <= 80
+        && data.createdAt == request.time;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['user', 'quote', 'createdAt'])
+        && data.keys().hasOnly(['user', 'tag', 'quote', 'createdAt'])
+        && data.user is string && data.user.size() > 0 && data.user.size() <= 120
+        && (!('tag' in data) || (data.tag is string && data.tag.size() <= 80))
+        && data.quote is string && data.quote.size() > 0 && data.quote.size() <= 1000
+        && data.createdAt == request.time;
+    }
+
+    function isValidClassroomVideo(data) {
+      return data.keys().hasAll(['title', 'url', 'createdAt'])
+        && data.keys().hasOnly(['title', 'url', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.url is string && data.url.size() > 0 && data.url.size() <= 400
+        && data.createdAt == request.time;
+    }
+
+    // Online presence
+    match /online_users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && existing().uid is string;
+      allow create, update: if isSignedIn()
+        && isValidId(userId)
+        && (request.auth.uid == userId || isAdmin())
+        && isValidOnlineUser(incoming())
+        && incoming().uid == userId;
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Community chat room
+    match /messages/{msgId} {
+      allow get: if isSignedIn() && isValidId(msgId);
+      allow list: if isSignedIn() && existing().uid is string;
+      allow create: if isSignedIn() && isValidId(msgId) && isValidChatMessage(incoming());
+      allow update: if false;
+      allow delete: if isValidId(msgId) && isAdmin();
+    }
+
+    // Trading competition entries
+    match /contest_participants/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && existing().junoId is string;
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidParticipant(incoming())
+        && incoming().junoId == entryId
+        && (
+          isAdmin()
+          || (incoming().approved == false && incoming().accountStatus == 'Pending' && incoming().createdAt == request.time)
+        );
+      allow update: if isValidId(entryId) && isAdmin() && isValidParticipant(incoming());
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    // Contest config
+    match /contest_config/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isAdmin();
+      allow create, update: if isValidId(docId) && isAdmin() && isValidContestConfig(incoming());
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Admin-published signals
+    match /admin_signals/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isSignedIn() && existing().symbol is string;
+      allow create: if isValidId(docId) && isAdmin() && isValidSignal(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Monthly P&L entries
+    match /pnl_entries/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isSignedIn() && existing().pair is string;
+      allow create: if isValidId(docId) && isAdmin() && isValidPnlEntry(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Nothing Deleted ledger
+    match /nothing_deleted/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isSignedIn() && existing().pair is string;
+      allow create: if isValidId(docId) && isAdmin() && isValidNothingDeleted(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Member testimonials
+    match /testimonials/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isSignedIn() && existing().user is string;
+      allow create: if isValidId(docId) && isAdmin() && isValidTestimonial(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Classroom videos
+    match /classroom_videos/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if isSignedIn() && existing().title is string;
+      allow create: if isValidId(docId) && isAdmin() && isValidClassroomVideo(incoming());
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // Connection test doc
+    match /test/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "no mc community",
+  "description": "Komunitas trading Gold, Bitcoin, dan kompetisi MT5 dengan motion graphics editorial, member area terproteksi email, dan mode admin eksklusif berbasis Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
