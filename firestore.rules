@@ -19,14 +19,9 @@ service cloud.firestore {
       return request.resource.data;
     }
 
-    function existing() {
-      return resource.data;
-    }
-
     function isAdmin() {
       return isSignedIn()
         && request.auth.token.email != null
-        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == 'rayhanfazriel741@gmail.com';
     }
 
@@ -53,7 +48,7 @@ service cloud.firestore {
           'name', 'traderName', 'whatsapp', 'email', 'login', 'junoId',
           'investorPassword', 'server', 'currency', 'initial', 'balance',
           'equity', 'pnl', 'returnPct', 'profitPct', 'accountStatus',
-          'approved', 'activePositionsText', 'createdAt', 'updatedAt'
+          'approved', 'activePositionsText', 'ownerUid', 'createdAt', 'updatedAt'
         ])
         && data.traderName is string && data.traderName.size() > 0 && data.traderName.size() <= 120
         && (!('name' in data) || (data.name is string && data.name.size() <= 120))
@@ -62,6 +57,7 @@ service cloud.firestore {
         && (!('login' in data) || (data.login is string && data.login.size() <= 64))
         && data.junoId is string && data.junoId.size() > 0 && data.junoId.size() <= 64
         && (!('investorPassword' in data) || (data.investorPassword is string && data.investorPassword.size() <= 128))
+        && (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() <= 128))
         && data.server is string && data.server.size() > 0 && data.server.size() <= 120
         && data.currency in ['USD', 'IDC', 'USC', 'CENT', 'IDR']
         && data.initial is number
@@ -135,10 +131,10 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
-    // Online presence
+    // Online presence (all signed-in members can see online members list)
     match /online_users/{userId} {
       allow get: if isSignedIn() && isValidId(userId);
-      allow list: if isSignedIn() && existing().uid is string;
+      allow list: if isSignedIn();
       allow create, update: if isSignedIn()
         && isValidId(userId)
         && (request.auth.uid == userId || isAdmin())
@@ -150,25 +146,41 @@ service cloud.firestore {
     // Community chat room
     match /messages/{msgId} {
       allow get: if isSignedIn() && isValidId(msgId);
-      allow list: if isSignedIn() && existing().uid is string;
+      allow list: if isSignedIn();
       allow create: if isSignedIn() && isValidId(msgId) && isValidChatMessage(incoming());
       allow update: if false;
       allow delete: if isValidId(msgId) && isAdmin();
     }
 
-    // Trading competition entries
+    // Trading competition entries (members can register Pending; admin approves Active & edits %)
     match /contest_participants/{entryId} {
       allow get: if isSignedIn() && isValidId(entryId);
-      allow list: if isSignedIn() && existing().junoId is string;
+      allow list: if isSignedIn();
       allow create: if isSignedIn()
         && isValidId(entryId)
         && isValidParticipant(incoming())
         && incoming().junoId == entryId
         && (
           isAdmin()
-          || (incoming().approved == false && incoming().accountStatus == 'Pending' && incoming().createdAt == request.time)
+          || (
+            incoming().approved == false
+            && incoming().accountStatus == 'Pending'
+            && incoming().createdAt == request.time
+            && (!('ownerUid' in incoming()) || incoming().ownerUid == request.auth.uid)
+          )
         );
-      allow update: if isValidId(entryId) && isAdmin() && isValidParticipant(incoming());
+      allow update: if isValidId(entryId) && isValidParticipant(incoming()) && (
+        isAdmin()
+        || (
+          isSignedIn()
+          && resource.data.approved == false
+          && resource.data.accountStatus == 'Pending'
+          && ('ownerUid' in resource.data)
+          && resource.data.ownerUid == request.auth.uid
+          && incoming().approved == false
+          && incoming().accountStatus == 'Pending'
+        )
+      );
       allow delete: if isValidId(entryId) && isAdmin();
     }
 
@@ -183,7 +195,7 @@ service cloud.firestore {
     // Admin-published signals
     match /admin_signals/{docId} {
       allow get: if isSignedIn() && isValidId(docId);
-      allow list: if isSignedIn() && existing().symbol is string;
+      allow list: if isSignedIn();
       allow create: if isValidId(docId) && isAdmin() && isValidSignal(incoming());
       allow update: if false;
       allow delete: if isValidId(docId) && isAdmin();
@@ -192,7 +204,7 @@ service cloud.firestore {
     // Monthly P&L entries
     match /pnl_entries/{docId} {
       allow get: if isSignedIn() && isValidId(docId);
-      allow list: if isSignedIn() && existing().pair is string;
+      allow list: if isSignedIn();
       allow create: if isValidId(docId) && isAdmin() && isValidPnlEntry(incoming());
       allow update: if false;
       allow delete: if isValidId(docId) && isAdmin();
@@ -201,7 +213,7 @@ service cloud.firestore {
     // Nothing Deleted ledger
     match /nothing_deleted/{docId} {
       allow get: if isSignedIn() && isValidId(docId);
-      allow list: if isSignedIn() && existing().pair is string;
+      allow list: if isSignedIn();
       allow create: if isValidId(docId) && isAdmin() && isValidNothingDeleted(incoming());
       allow update: if false;
       allow delete: if isValidId(docId) && isAdmin();
@@ -210,7 +222,7 @@ service cloud.firestore {
     // Member testimonials
     match /testimonials/{docId} {
       allow get: if isSignedIn() && isValidId(docId);
-      allow list: if isSignedIn() && existing().user is string;
+      allow list: if isSignedIn();
       allow create: if isValidId(docId) && isAdmin() && isValidTestimonial(incoming());
       allow update: if false;
       allow delete: if isValidId(docId) && isAdmin();
@@ -219,7 +231,7 @@ service cloud.firestore {
     // Classroom videos
     match /classroom_videos/{docId} {
       allow get: if isSignedIn() && isValidId(docId);
-      allow list: if isSignedIn() && existing().title is string;
+      allow list: if isSignedIn();
       allow create: if isValidId(docId) && isAdmin() && isValidClassroomVideo(incoming());
       allow update: if false;
       allow delete: if isValidId(docId) && isAdmin();

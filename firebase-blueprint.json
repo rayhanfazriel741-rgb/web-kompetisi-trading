@@ -45,6 +45,7 @@
         "profitPct": { "type": "number" },
         "accountStatus": { "type": "string", "enum": ["Active", "Pending", "Auth Failed"] },
         "approved": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

@@ -408,7 +408,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<CompetitionEntry, 'id'>) }))
           );
         },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'contest_participants')
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, 'contest_participants');
+          showToast(getFirebaseErrorMessage(err), 'error');
+        }
       ),
       onSnapshot(
         doc(db, 'contest_config', 'main'),
@@ -555,26 +558,28 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     }
   };
 
-  const addCompetitionEntry = async (payload: Omit<CompetitionEntry, 'id'>) => {
+  const addCompetitionEntry = async (payload: Omit<CompetitionEntry, 'id'>): Promise<boolean> => {
     try {
       const rawDocId = String(payload.junoId || payload.login || Date.now()).trim();
       const docId = rawDocId.replace(/[^a-zA-Z0-9_-]/g, '') || String(Date.now());
-      await setDoc(
-        doc(db, 'contest_participants', docId),
-        {
-          ...payload,
-          junoId: docId,
-          createdAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
+      const cleanEntries = Object.entries({
+        ...payload,
+        junoId: docId,
+        ownerUid: user.uid,
+        createdAt: serverTimestamp(),
+      }).filter(([, value]) => value !== undefined);
+      const docData = Object.fromEntries(cleanEntries);
+
+      await setDoc(doc(db, 'contest_participants', docId), docData, { merge: true });
       showToast(
-        `Akun ${payload.name} (#${docId}) tersimpan di Firebase.`,
+        `Akun ${payload.name} (#${docId}) berhasil didaftarkan.`,
         'success'
       );
+      return true;
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'contest_participants');
       showToast(getFirebaseErrorMessage(err), 'error');
+      return false;
     }
   };
 
@@ -854,7 +859,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       id: 'competition',
       label: 'Competition',
       icon: <Trophy className="w-4 h-4" />,
-      meta: '20:00',
+      meta:
+        isAdminActive && competitionEntries.filter((e) => !e.approved).length > 0
+          ? `${competitionEntries.filter((e) => !e.approved).length} Acc`
+          : '20:00',
     },
     {
       id: 'contest-guide',

@@ -44,6 +44,7 @@ export interface CompetitionEntry {
   accountStatus?: string;
   approved?: boolean;
   activePositionsText?: string;
+  ownerUid?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

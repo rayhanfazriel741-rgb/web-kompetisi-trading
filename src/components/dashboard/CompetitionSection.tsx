@@ -27,7 +27,7 @@ interface CompetitionSectionProps {
   isAdminActive: boolean;
   currentEmail: string;
   onSaveConfig: (next: ContestConfig) => Promise<void>;
-  onAddEntry: (payload: Omit<CompetitionEntry, 'id'>) => Promise<void>;
+  onAddEntry: (payload: Omit<CompetitionEntry, 'id'>) => Promise<boolean>;
   onUpdateEntry: (id: string, payload: Partial<CompetitionEntry>) => Promise<void>;
   onToggleAcc: (id: string, nextApproved: boolean) => Promise<void>;
   onDeleteEntry: (id: string) => Promise<void>;
@@ -115,11 +115,16 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
     setEditingRank(String(rankNumber));
   };
 
+  const pendingEntries = useMemo(
+    () => orderedEntries.filter((item) => !item.approved),
+    [orderedEntries]
+  );
+
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const loginId = regLogin.trim();
     const initial = parseFloat(regDeposit) || 1000;
-    await onAddEntry({
+    const ok = await onAddEntry({
       name: regName.trim(),
       traderName: regName.trim(),
       whatsapp: regWa.trim(),
@@ -137,6 +142,7 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
       accountStatus: 'Pending',
       approved: false,
     });
+    if (!ok) return;
     setShowRegisterModal(false);
     setRegName('');
     setRegWa('');
@@ -568,6 +574,57 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
           })}
         </div>
       </div>
+
+      {/* Admin Pending Approval Queue */}
+      {isAdminActive && pendingEntries.length > 0 && (
+        <div className="border border-amber-500/50 bg-[#111318] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-semibold text-amber-300">
+                Menunggu Persetujuan Admin
+              </div>
+              <h3 className="font-display font-bold text-base text-white">
+                {pendingEntries.length} Akun Member Siap Di-Acc Active
+              </h3>
+            </div>
+          </div>
+          <div className="divide-y divide-zinc-800 border-t border-b border-zinc-800">
+            {pendingEntries.map((item) => (
+              <div
+                key={item.id}
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              >
+                <div className="space-y-0.5 min-w-0">
+                  <div className="font-semibold text-white">
+                    {item.name} · <span className="font-mono text-[#D9A436]">#{item.junoId || item.id}</span>
+                  </div>
+                  <div className="text-zinc-400 font-mono">
+                    {item.server || '-'} · {item.whatsapp || 'Tanpa WA'} · {item.email || '-'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onToggleAcc(item.id, true)}
+                    className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-[#090A0D] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Acc Active</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteEntry(item.id)}
+                    className="px-3 py-2 border border-rose-500/50 text-rose-400 hover:bg-rose-500/10 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Live Klasemen Table */}
       <div className="border border-zinc-800 bg-[#111318] p-6 space-y-4">
