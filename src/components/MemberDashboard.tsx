@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   limit,
   onSnapshot,
   orderBy,
@@ -558,10 +559,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     }
   };
 
-  const addCompetitionEntry = async (payload: Omit<CompetitionEntry, 'id'>): Promise<boolean> => {
+  const addCompetitionEntry = async (
+    payload: Omit<CompetitionEntry, 'id'>
+  ): Promise<{ ok: boolean; error?: string }> => {
     try {
       const rawDocId = String(payload.junoId || payload.login || Date.now()).trim();
       const docId = rawDocId.replace(/[^a-zA-Z0-9_-]/g, '') || String(Date.now());
+      const docRef = doc(db, 'contest_participants', docId);
+
       const cleanEntries = Object.entries({
         ...payload,
         junoId: docId,
@@ -570,16 +575,61 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       }).filter(([, value]) => value !== undefined);
       const docData = Object.fromEntries(cleanEntries);
 
-      await setDoc(doc(db, 'contest_participants', docId), docData, { merge: true });
+      if (!isAdminActive) {
+        const existingSnap = await getDoc(docRef);
+        if (existingSnap.exists()) {
+          const existing = existingSnap.data() as CompetitionEntry;
+          const isOwner = existing.ownerUid === user.uid;
+          const isPending = !existing.approved && existing.accountStatus === 'Pending';
+
+          if (!isOwner) {
+            const msg = `ID Akun #${docId} sudah terdaftar oleh peserta lain. Gunakan ID akun trading Anda sendiri atau hubungi Admin.`;
+            showToast(msg, 'error');
+            return { ok: false, error: msg };
+          }
+          if (!isPending) {
+            const msg = `ID Akun #${docId} sudah aktif terdaftar di kontes. Hubungi Admin jika perlu memperbarui data.`;
+            showToast(msg, 'error');
+            return { ok: false, error: msg };
+          }
+
+          // Owner updating their own still-Pending submission
+          const updateEntries = Object.entries({
+            ...payload,
+            junoId: docId,
+            ownerUid: user.uid,
+            updatedAt: serverTimestamp(),
+          }).filter(([, value]) => value !== undefined);
+          await updateDoc(docRef, Object.fromEntries(updateEntries));
+          showToast(
+            `Pendaftaran akun ${payload.name} (#${docId}) berhasil diperbarui (Pending).`,
+            'success'
+          );
+          return { ok: true };
+        }
+
+        await setDoc(docRef, docData);
+      } else {
+        await setDoc(docRef, docData, { merge: true });
+      }
+
       showToast(
         `Akun ${payload.name} (#${docId}) berhasil didaftarkan.`,
         'success'
       );
-      return true;
+      return { ok: true };
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'contest_participants');
-      showToast(getFirebaseErrorMessage(err), 'error');
-      return false;
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      const msg =
+        code === 'permission-denied'
+          ? 'Pendaftaran ditolak. Pastikan ID Akun belum dipakai peserta lain dan Anda sudah login dengan benar.'
+          : getFirebaseErrorMessage(err);
+      showToast(msg, 'error');
+      return { ok: false, error: msg };
     }
   };
 
@@ -634,8 +684,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
         name: 'Reyhan_FX',
         traderName: 'Reyhan_FX',
         whatsapp: '081234000111',
-        login: '118240',
-        junoId: '118240',
+        login: '900001',
+        junoId: '900001',
         server: 'JunoMarkets-Live',
         currency: 'IDC',
         initial: 100000,

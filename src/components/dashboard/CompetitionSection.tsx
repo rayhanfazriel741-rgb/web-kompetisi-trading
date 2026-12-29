@@ -27,7 +27,7 @@ interface CompetitionSectionProps {
   isAdminActive: boolean;
   currentEmail: string;
   onSaveConfig: (next: ContestConfig) => Promise<void>;
-  onAddEntry: (payload: Omit<CompetitionEntry, 'id'>) => Promise<boolean>;
+  onAddEntry: (payload: Omit<CompetitionEntry, 'id'>) => Promise<{ ok: boolean; error?: string }>;
   onUpdateEntry: (id: string, payload: Partial<CompetitionEntry>) => Promise<void>;
   onToggleAcc: (id: string, nextApproved: boolean) => Promise<void>;
   onDeleteEntry: (id: string) => Promise<void>;
@@ -73,6 +73,8 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
   const [regInvPass, setRegInvPass] = useState('');
   const [regCurrency, setRegCurrency] = useState('IDC');
   const [regDeposit, setRegDeposit] = useState('1000');
+  const [regError, setRegError] = useState('');
+  const [isSubmittingReg, setIsSubmittingReg] = useState(false);
 
   // Admin add participant form
   const [admName, setAdmName] = useState('');
@@ -122,32 +124,43 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const loginId = regLogin.trim();
-    const initial = parseFloat(regDeposit) || 1000;
-    const ok = await onAddEntry({
-      name: regName.trim(),
-      traderName: regName.trim(),
-      whatsapp: regWa.trim(),
-      email: regEmail.trim(),
-      login: loginId,
-      junoId: loginId,
-      investorPassword: regInvPass.trim(),
-      server: regServer.trim(),
-      currency: regCurrency,
-      initial,
-      balance: initial,
-      equity: initial,
-      pnl: 0,
-      returnPct: 0,
-      accountStatus: 'Pending',
-      approved: false,
-    });
-    if (!ok) return;
-    setShowRegisterModal(false);
-    setRegName('');
-    setRegWa('');
-    setRegLogin('');
-    setRegInvPass('');
+    if (isSubmittingReg) return;
+    setRegError('');
+    setIsSubmittingReg(true);
+    try {
+      const loginId = regLogin.trim();
+      const initial = parseFloat(regDeposit) || 1000;
+      const result = await onAddEntry({
+        name: regName.trim(),
+        traderName: regName.trim(),
+        whatsapp: regWa.trim(),
+        email: regEmail.trim(),
+        login: loginId,
+        junoId: loginId,
+        investorPassword: regInvPass.trim(),
+        server: regServer.trim(),
+        currency: regCurrency,
+        initial,
+        balance: initial,
+        equity: initial,
+        pnl: 0,
+        returnPct: 0,
+        accountStatus: 'Pending',
+        approved: false,
+      });
+      if (!result.ok) {
+        if (result.error) setRegError(result.error);
+        return;
+      }
+      setShowRegisterModal(false);
+      setRegName('');
+      setRegWa('');
+      setRegLogin('');
+      setRegInvPass('');
+      setRegError('');
+    } finally {
+      setIsSubmittingReg(false);
+    }
   };
 
   const handleAdminAddSubmit = async (e: React.FormEvent) => {
@@ -257,6 +270,7 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
           type="button"
           onClick={() => {
             setRegEmail(currentEmail);
+            setRegError('');
             setShowRegisterModal(true);
           }}
           className="px-5 py-3 bg-[#D9A436] hover:bg-[#f0c35a] text-[#090A0D] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -393,7 +407,7 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
                 required
                 value={admLogin}
                 onChange={(e) => setAdmLogin(e.target.value)}
-                placeholder="ID Akun (cth: 118240)"
+                placeholder="ID Akun (cth: 204512)"
                 className="px-3 py-2 bg-[#090A0D] border border-zinc-700 text-white font-mono"
               />
               <input
@@ -793,7 +807,10 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setShowRegisterModal(false)}
+                onClick={() => {
+                  setRegError('');
+                  setShowRegisterModal(false);
+                }}
                 className="text-zinc-400 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -830,7 +847,7 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
                   required
                   value={regLogin}
                   onChange={(e) => setRegLogin(e.target.value)}
-                  placeholder="ID Akun (cth: 118240)"
+                  placeholder="ID Akun (cth: 204512)"
                   className="w-full px-3.5 py-2.5 bg-[#090A0D] border border-zinc-700 text-white font-mono"
                 />
                 <input
@@ -872,11 +889,17 @@ export const CompetitionSection: React.FC<CompetitionSectionProps> = ({
                   className="w-full px-3.5 py-2.5 bg-[#090A0D] border border-zinc-700 text-white font-mono"
                 />
               </div>
+              {regError && (
+                <div className="p-3 border border-rose-500/50 bg-rose-500/10 text-rose-300 text-xs leading-relaxed">
+                  {regError}
+                </div>
+              )}
               <button
                 type="submit"
-                className="w-full py-3 bg-[#D9A436] hover:bg-[#f0c35a] text-[#090A0D] font-bold transition-colors cursor-pointer"
+                disabled={isSubmittingReg}
+                className="w-full py-3 bg-[#D9A436] hover:bg-[#f0c35a] disabled:opacity-60 disabled:cursor-not-allowed text-[#090A0D] font-bold transition-colors cursor-pointer"
               >
-                Kirim Pendaftaran
+                {isSubmittingReg ? 'Mengirim...' : 'Kirim Pendaftaran'}
               </button>
             </form>
           </div>

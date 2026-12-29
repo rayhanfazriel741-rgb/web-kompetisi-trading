@@ -2,6 +2,7 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-poster: "Barlow Condensed", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-obsidian: #090a0d;
@@ -19,6 +20,10 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  .font-poster {
+    font-family: var(--font-poster);
   }
 
   .tabular-nums {
